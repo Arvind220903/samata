@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.HttpMethod;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -33,6 +34,9 @@ public class SecurityConfig {
 	@Autowired
 	private JwtFilter jwt;
 
+	@Value("${cors.allowed-origins}")
+	private List<String> allowedOrigins;
+
 	@Bean
 	public SecurityFilterChain security(HttpSecurity http) throws Exception {
 		return http
@@ -51,12 +55,7 @@ public class SecurityConfig {
 	@Bean
 	public CorsConfigurationSource corsSource() {
 		CorsConfiguration config = new CorsConfiguration();
-		// Include both localhost and 127.0.0.1 for both standard Angular ports
-		config.setAllowedOrigins(List.of(
-				"http://localhost:4200",
-				"http://127.0.0.1:4200",
-				"http://localhost:4201",
-				"http://127.0.0.1:4201"));
+		config.setAllowedOrigins(allowedOrigins);
 		config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
 		// Allow all headers to ensure absolute preflight compatibility
 		config.setAllowedHeaders(List.of("*"));

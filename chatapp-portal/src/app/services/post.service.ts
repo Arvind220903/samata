@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { UserService } from './user.service';
+import { environment } from '../../environments/environment';
 
 export interface Post {
   postId?: number;
@@ -27,7 +28,7 @@ export interface Post {
 
 @Injectable({ providedIn: 'root' })
 export class PostService {
-  private base = 'http://localhost:8080';
+  private base = environment.apiUrl;
 
   constructor(private http: HttpClient, private userService: UserService) { }
 

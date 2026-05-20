@@ -4,6 +4,7 @@ import { Observable, Subject } from 'rxjs';
 import { User, UserService } from './user.service';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
+import { environment } from '../../environments/environment';
 
 export interface Message {
   msgId?: number;
@@ -18,7 +19,7 @@ export interface Message {
   providedIn: 'root'
 })
 export class ChatService {
-  private apiUrl = 'http://localhost:8080/messages';
+  private apiUrl = `${environment.apiUrl}/messages`;
   private stompClient: Client | null = null;
   private messageSubject = new Subject<Message>();
   public messages$ = this.messageSubject.asObservable();
@@ -55,7 +56,7 @@ export class ChatService {
     }
 
     this.stompClient = new Client({
-      webSocketFactory: () => new SockJS('http://localhost:8080/ws-chat'),
+      webSocketFactory: () => new SockJS(`${environment.apiUrl}/ws-chat`),
       connectHeaders: {
         'Authorization': `Bearer ${this.userService.token || ''}`
       },

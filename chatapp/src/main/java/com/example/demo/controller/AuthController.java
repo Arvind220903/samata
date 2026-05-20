@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +24,9 @@ public class AuthController {
 	private UserRepo userRepo;
 	
 	private final RestTemplate restTemplate = new RestTemplate();
-	private static final String GOOGLE_CLIENT_ID = "87968880436-pasb9gq8lqshf60ane7jmo75h1qgjq2l.apps.googleusercontent.com";
+
+	@Value("${spring.security.oauth2.client.registration.google.client-id}")
+	private String googleClientId;
 
 	@PostMapping("/google")
 	public ResponseEntity<?> google(@RequestBody Map<String,String> map) {
@@ -36,7 +39,7 @@ public class AuthController {
 			if (payload != null && payload.containsKey("email")) {
 				// Validate that the token was intended for our frontend client ID
 				String aud = (String) payload.get("aud");
-				if (!GOOGLE_CLIENT_ID.equals(aud)) {
+				if (!googleClientId.equals(aud)) {
 					return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid Token Audience");
 				}
 

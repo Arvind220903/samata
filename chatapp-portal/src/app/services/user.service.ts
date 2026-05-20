@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface User {
   userId?: number;
@@ -23,7 +24,7 @@ export interface User {
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
-  private base = 'http://localhost:8080';
+  private base = environment.apiUrl;
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
   
