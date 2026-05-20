@@ -1,0 +1,88 @@
+<div class="notifications-page">
+    <!-- Main Content: Notifications List -->
+    <div class="main-content-area">
+        <div class="notifications-header">
+            <div class="header-left">
+                <lucide-icon [img]="BellIcon" size="28" class="header-icon"></lucide-icon>
+                <h1>Activity Feed</h1>
+            </div>
+            <div class="header-actions">
+                <button class="mark-read-btn" (click)="loadNotifications()">
+                    <lucide-icon [img]="InfoIcon" size="16"></lucide-icon>
+                    Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading-state" *ngIf="loading">
+            <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5]"></div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" *ngIf="!loading && notifications.length === 0">
+            <div class="empty-illustration">
+                <lucide-icon [img]="BellIcon" size="64"></lucide-icon>
+            </div>
+            <h2>No notifications yet</h2>
+            <p>We'll notify you when someone interacts with your profile or posts.</p>
+            <button class="explore-btn" routerLink="/feed">Go to Feed</button>
+        </div>
+
+        <!-- Notifications List -->
+        <div class="notifications-list" *ngIf="!loading && notifications.length > 0">
+            <div class="notification-card" *ngFor="let n of notifications; let i = index" 
+                 [style.animation-delay]="i * 0.03 + 's'">
+                
+                <div class="card-glow" [class.type-follow]="n.title.includes('Following')"
+                     [class.type-like]="n.title.includes('liked')"
+                     [class.type-comment]="n.title.includes('comment')"></div>
+
+                <div class="notif-icon-box" [class.type-follow]="n.title.includes('Following')"
+                     [class.type-like]="n.title.includes('liked')"
+                     [class.type-comment]="n.title.includes('comment')">
+                    <lucide-icon [img]="getIcon(n.title)" size="22"></lucide-icon>
+                </div>
+                
+                <div class="notif-body">
+                    <div class="notif-text">
+                        <span class="message">{{ n.title }}</span>
+                    </div>
+                    <div class="notif-meta">
+                        <span class="time">{{ n.createdAt | date: 'MMM d, yyyy • h:mm a' }}</span>
+                        <span class="status-dot" *ngIf="!n.seen"></span>
+                    </div>
+                </div>
+
+                <div class="notif-actions">
+                    <!-- For Likes/Comments -->
+                    <button class="action-btn view" *ngIf="n.postId" [routerLink]="['/post', n.postId]">
+                        <span>View Post</span>
+                        <lucide-icon [img]="InfoIcon" size="14"></lucide-icon>
+                    </button>
+                    <!-- For Follows -->
+                    <button class="action-btn view profile" *ngIf="n.title.includes('Following')" 
+                            [routerLink]="['/profile', extractUsername(n.title)]">
+                        <span>View Profile</span>
+                        <lucide-icon [img]="UserIcon" size="14"></lucide-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Side Sidebar: Summary & Stats -->
+    <aside class="notif-sidebar">
+        <div class="tips-card">
+            <div class="tip-icon"><lucide-icon [img]="InfoIcon" size="20"></lucide-icon></div>
+            <h4>Privacy Tip</h4>
+            <p>You can manage who can see your activity in the settings menu.</p>
+        </div>
+
+        <div class="promo-card">
+            <h4>Ready to share?</h4>
+            <p>Create a new post and start engaging with your community.</p>
+            <button class="create-btn" routerLink="/create-post">Create Post</button>
+        </div>
+    </aside>
+</div>

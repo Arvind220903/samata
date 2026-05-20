@@ -1,0 +1,97 @@
+<div class="feed-container">
+  <!-- Posts Stream -->
+  <div class="posts-list" *ngIf="!loading; else loadingTpl">
+    <div class="post-card" *ngFor="let post of posts; let i = index" 
+         [style.animation-delay]="(i % 10) * 0.1 + 's'">
+      <div class="post-header">
+        <div class="p-avatar-sm" (click)="goToProfile(post.userName || '')">
+          <img *ngIf="post.userProfile" [src]="post.userProfile" alt="avatar" class="avatar-img" />
+          <span *ngIf="!post.userProfile">{{ (post.userName || 'U')[0].toUpperCase() }}</span>
+        </div>
+        <div class="post-meta" (click)="goToProfile(post.userName || '')">
+          <span class="post-name">{{ post.userName || 'Unknown User' }}</span>
+          <span class="post-handle">{{ '@' + (post.userName || 'unknown').toLowerCase().replace(' ', '') }}</span>
+          <span class="post-dot">·</span>
+          <span class="post-time">{{ calculateTimeAgo(post.createdAt) }}</span>
+        </div>
+        <div class="post-header-actions">
+          <button class="more-btn">
+            <lucide-icon [img]="MoreVerticalIcon" size="18"></lucide-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="post-body">
+        <p class="post-text">{{ post.title }}</p>
+        <div class="post-tags" *ngIf="post.tags && post.tags.length > 0">
+          <span class="post-tag" *ngFor="let tag of post.tags">{{tag}}</span>
+        </div>
+      </div>
+
+      <div class="post-actions">
+        <button class="action-btn" [class.liked]="post.likedByUser" (click)="likePost(post)">
+          <lucide-icon [img]="HeartIcon" size="18" 
+            [style.color]="post.likedByUser ? '#ef4444' : ''"
+            [style.fill]="post.likedByUser ? '#ef4444' : 'none'">
+          </lucide-icon>
+          <span>{{ post.likeCount || 0 }}</span>
+        </button>
+
+        <button class="action-btn" (click)="post.showCommentBox = !post.showCommentBox">
+          <lucide-icon [img]="MessageCircleIcon" size="18"></lucide-icon>
+          <span>{{ post.comments?.length || 0 }}</span>
+        </button>
+
+        <div class="spacer"></div>
+
+        <button class="action-btn save-btn" [class.saved]="post.savedByUser" (click)="savePost(post)">
+          <lucide-icon [img]="BookmarkIcon" size="20" 
+            [style.color]="post.savedByUser ? '#f59e0b' : ''"
+            [style.fill]="post.savedByUser ? '#f59e0b' : 'none'">
+          </lucide-icon>
+        </button>
+      </div>
+
+      <!-- Comments Section -->
+      <div class="comment-box" *ngIf="post.showCommentBox">
+        <div class="comment-input-row">
+          <input type="text" placeholder="Write a comment..." [(ngModel)]="post.newCommentText"
+            (keyup.enter)="addComment(post)">
+          <button class="post-reply-btn" (click)="addComment(post)" [disabled]="!post.newCommentText">Reply</button>
+        </div>
+        <div class="comments-list">
+          <div class="comment-item" *ngFor="let c of post.comments">
+            <div class="comment-avatar">
+              <img *ngIf="c.userProfile" [src]="c.userProfile" alt="avatar" class="avatar-img" />
+              <span *ngIf="!c.userProfile">{{ (c.username || 'U')[0].toUpperCase() }}</span>
+            </div>
+            <div class="comment-content">
+              <div class="comment-header">
+                <span class="comment-user">{{ c.username || c.userName || 'User' }}</span>
+                <span class="comment-time">{{ calculateTimeAgo(c.edited) }}</span>
+              </div>
+              <p class="comment-text">{{ c.comment }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Infinite Scroll Indicator -->
+    <div class="load-more-container" *ngIf="isLoadingMore">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">Finding more great content...</p>
+    </div>
+    
+    <div class="end-of-feed" *ngIf="!hasMorePosts && posts.length > 0">
+      <p>✨ You've reached the end for now! ✨</p>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="feed-loading-container">
+    <div class="loading-spinner large"></div>
+    <p>Curating your personal feed...</p>
+  </div>
+</ng-template>

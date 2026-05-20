@@ -1,0 +1,120 @@
+<div class="explorer-wrapper">
+
+  <!-- Full-screen Map -->
+  <div id="map-container"></div>
+
+  <!-- Top Search Bar -->
+  <div class="map-overlay-header">
+    <div class="search-pill">
+      <div class="search-left">
+        <lucide-icon [img]="SearchIcon" size="18" class="search-icon"></lucide-icon>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          placeholder="Search for a city or place..."
+          (keyup.enter)="searchCity()"
+          (input)="onSearchInput()"
+        >
+      </div>
+      <div class="search-right">
+        <button class="search-btn" (click)="searchCity()">Explore</button>
+        <button class="locate-btn" [class.is-locating]="locating" (click)="locateMe()" [disabled]="locating" title="Center on my location">
+          <lucide-icon [img]="LocateIcon" size="18" *ngIf="!locating"></lucide-icon>
+          <div class="mini-spinner" *ngIf="locating"></div>
+          <span *ngIf="locating">Finding location...</span>
+        </button>
+      </div>
+
+      <!-- Recommendations Dropdown -->
+      <div class="search-results-dropdown" *ngIf="recommendations.length > 0">
+        <div class="search-result-item" *ngFor="let rec of recommendations" (click)="selectRecommendation(rec)">
+          <lucide-icon [img]="MapPinIcon" size="14" class="rec-pin-icon"></lucide-icon>
+          <span>{{ rec.display_name }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coords Chip -->
+  <div class="coords-chip">
+    <lucide-icon [img]="NavigationIcon" size="14"></lucide-icon>
+    <span>{{ lat.toFixed(4) }}, {{ lng.toFixed(4) }}</span>
+  </div>
+
+  <!-- Sliding Side Panel -->
+  <div class="side-panel" [class.has-posts]="posts.length > 0">
+
+    <!-- Panel Header -->
+    <div class="panel-header">
+      <div class="panel-title-group" (click)="locateMe()" title="Click to center on your location">
+        <div class="panel-icon-box" [class.is-locating]="locating">
+          <lucide-icon [img]="MapPinIcon" size="20" *ngIf="!locating"></lucide-icon>
+          <div class="mini-spinner" *ngIf="locating"></div>
+        </div>
+        <div>
+          <h3>Nearby Posts</h3>
+          <p class="panel-subtitle">{{ locating ? 'Locating...' : 'Drag the pin to explore' }}</p>
+        </div>
+      </div>
+      <div class="post-count-badge" *ngIf="!loading">
+        {{ posts.length }} found
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="panel-loading" *ngIf="loading">
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring delay1"></div>
+      <div class="pulse-ring delay2"></div>
+      <p>Scanning area...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div class="panel-empty" *ngIf="!loading && posts.length === 0">
+      <div class="empty-icon">🗺️</div>
+      <h4>No posts nearby</h4>
+      <p>Move the pin to explore a different area</p>
+    </div>
+
+    <div class="post-list-container" *ngIf="!loading && posts.length > 0">
+      <button class="list-nav-btn up" *ngIf="currentStartIndex > 0" (click)="prevPage()">
+        <span class="nav-arrow">▲</span>
+        <span>Show Previous</span>
+      </button>
+
+      <div class="post-list" #postListRef>
+        <div class="post-card is-mapped" 
+             *ngFor="let post of posts.slice(currentStartIndex, currentStartIndex + 5); let i = index"
+             [style.animation-delay]="i * 0.05 + 's'"
+             [routerLink]="['/post', post.postId]">
+        <div class="post-card-inner">
+          <div class="post-user-row">
+            <div class="avatar-sm">
+              <img *ngIf="post.userProfile" [src]="post.userProfile" alt="avatar" class="avatar-img" />
+              <span *ngIf="!post.userProfile">{{ (post.userName || 'A')[0].toUpperCase() }}</span>
+            </div>
+            <div class="post-user-info">
+              <span class="username">{{ post.userName || 'Anonymous' }}</span>
+              <span class="post-handle">{{ '@' + (post.userName || 'anonymous').toLowerCase() }}</span>
+            </div>
+            <span class="dist-badge" *ngIf="post.distance">
+              <lucide-icon [img]="NavigationIcon" size="10"></lucide-icon>
+              {{ post.distance.toFixed(1) }}km
+            </span>
+          </div>
+          <p class="post-title">{{ post.title }}</p>
+          <div class="post-footer">
+            <span class="post-tag" *ngFor="let tag of (post.tags || []).slice(0,3)">{{ tag }}</span>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <!-- Down Navigation -->
+      <button class="list-nav-btn down" *ngIf="currentStartIndex + 5 < posts.length" (click)="nextPage()">
+        <span>Show More ({{ posts.length - currentStartIndex - 5 }} left)</span>
+        <span class="nav-arrow">▼</span>
+      </button>
+    </div>
+
+</div>

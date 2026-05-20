@@ -1,0 +1,117 @@
+<div class="post-detail-container">
+    <!-- Back Button -->
+    <div class="detail-header">
+        <button class="back-btn" (click)="goBack()">
+            <lucide-icon [img]="ArrowLeftIcon" size="20"></lucide-icon>
+            <span>Back to Feed</span>
+        </button>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+        <div class="spinner"></div>
+        <p>Fetching post details...</p>
+    </div>
+
+    <div class="error-state" *ngIf="error && !loading">
+        <div class="error-icon">⚠️</div>
+        <h3>{{ error }}</h3>
+        <button class="retry-btn" (click)="goBack()">Go Back</button>
+    </div>
+
+    <div class="post-detail-card" *ngIf="post && !loading">
+        <!-- Post Header -->
+        <div class="post-header">
+            <div class="p-avatar" (click)="goToProfile(post.userName || '')">
+                <img *ngIf="post.userProfile" [src]="post.userProfile" alt="avatar" class="avatar-img" />
+                <span *ngIf="!post.userProfile">{{ (post.userName || 'U')[0].toUpperCase() }}</span>
+            </div>
+            <div class="post-meta" (click)="goToProfile(post.userName || '')">
+                <span class="post-name">{{ post.userName || 'Unknown User' }}</span>
+                <span class="post-handle">{{ '@' }}{{ (post.userName || 'unknown').toLowerCase().replace(' ', '') }}</span>
+                <span class="post-dot">·</span>
+                <span class="post-time">{{ calculateTimeAgo(post.createdAt) }}</span>
+            </div>
+            <div class="post-header-actions">
+                <button class="more-btn">
+                    <lucide-icon [img]="MoreVerticalIcon" size="18"></lucide-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- Post Body -->
+        <div class="post-body">
+            <h2 class="post-title">{{ post.title }}</h2>
+            <div class="post-tags" *ngIf="post.tags && post.tags.length > 0">
+                <span class="post-tag" *ngFor="let tag of post.tags">{{tag}}</span>
+            </div>
+        </div>
+
+        <!-- Post Actions -->
+        <div class="post-actions">
+            <button class="action-btn" [class.liked]="post.likedByUser" (click)="likePost(post)">
+                <lucide-icon [img]="HeartIcon" size="22" [style.color]="post.likedByUser ? '#ef4444' : ''"
+                    [style.fill]="post.likedByUser ? '#ef4444' : 'none'">
+                </lucide-icon>
+                <span>{{ post.likeCount || 0 }}</span>
+            </button>
+
+            <button class="action-btn">
+                <lucide-icon [img]="MessageCircleIcon" size="22"></lucide-icon>
+                <span>{{ post.comments?.length || 0 }}</span>
+            </button>
+
+            <button class="action-btn">
+                <lucide-icon [img]="Share2Icon" size="22"></lucide-icon>
+            </button>
+
+            <div class="p-spacer"></div>
+
+            <button class="action-btn save-btn" [class.saved]="post.savedByUser" (click)="savePost(post)">
+                <lucide-icon [img]="BookmarkIcon" size="22" [style.color]="post.savedByUser ? '#f59e0b' : ''"
+                    [style.fill]="post.savedByUser ? '#f59e0b' : 'none'">
+                </lucide-icon>
+            </button>
+        </div>
+
+        <!-- Comments Section -->
+        <div class="comment-section">
+            <div class="comment-input-area">
+                <div class="current-user-avatar">
+                    <img *ngIf="userService.currentUser?.userProfile" [src]="userService.currentUser?.userProfile" alt="avatar" class="avatar-img" />
+                    <span *ngIf="!userService.currentUser?.userProfile">{{ (userService.currentUser?.userName?.[0]?.toUpperCase() || '?') }}</span>
+                </div>
+                <div class="input-wrapper">
+                    <input type="text" placeholder="Write your reply..." [(ngModel)]="post.newCommentText"
+                        (keyup.enter)="addComment(post)">
+                    <button class="post-reply-btn" (click)="addComment(post)" [disabled]="!post.newCommentText">
+                        Reply
+                    </button>
+                </div>
+            </div>
+
+            <div class="comments-divider">
+                <span>Comments ({{ post.comments?.length || 0 }})</span>
+            </div>
+
+            <div class="comments-list">
+                <div class="comment-item" *ngFor="let c of post.comments">
+                    <div class="comment-avatar">
+                        <img *ngIf="c.userProfile" [src]="c.userProfile" alt="avatar" class="avatar-img" />
+                        <span *ngIf="!c.userProfile">{{ (c.username || 'U')[0].toUpperCase() }}</span>
+                    </div>
+                    <div class="comment-content">
+                        <div class="comment-header">
+                            <span class="comment-user">{{ c.username || c.userName || 'User' }}</span>
+                            <span class="comment-time">{{ calculateTimeAgo(c.edited) }}</span>
+                        </div>
+                        <p class="comment-text">{{ c.comment }}</p>
+                    </div>
+                </div>
+
+                <div class="empty-comments" *ngIf="!post.comments || post.comments.length === 0">
+                    <p>No comments yet. Be the first to reply!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

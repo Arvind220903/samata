@@ -1,0 +1,440 @@
+<div class="profile-page" *ngIf="!loading; else loadingTpl">
+  <div class="profile-container" *ngIf="profileUser; else errorTpl">
+
+    <!-- Profile Header Card -->
+    <div class="profile-header-card">
+      <div class="profile-banner">
+        <img *ngIf="profileUser.banner" [src]="profileUser.banner" alt="Banner" class="banner-img" />
+        <img *ngIf="!profileUser.banner" src="profile_banner.png" alt="Banner" class="banner-img"
+          onerror="this.src='https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&q=80&w=1000'">
+      </div>
+
+      <div class="profile-header-content">
+        <div class="profile-avatar-wrapper" [class.clickable]="profileUser.userProfile" (click)="profileUser.userProfile ? showAvatarPreviewModal = true : null">
+          <img *ngIf="profileUser.userProfile" [src]="profileUser.userProfile" alt="Profile" class="profile-avatar-img">
+          <div *ngIf="!profileUser.userProfile" class="profile-avatar-lg">{{ profileUser.userName.charAt(0).toUpperCase() }}</div>
+        </div>
+
+        <div class="profile-main-info">
+          <div class="profile-name-section">
+            <h2 class="profile-name">{{ profileUser.userName }}</h2>
+            <p class="profile-handle">{{ '@' }}{{ profileUser.userName.toLowerCase().replace(' ', '') }}</p>
+            <p class="profile-bio">{{ profileUser.userbio || 'Just another user on Samata.' }}</p>
+
+            <div class="profile-stats-summary">
+              <div class="stat-item">
+                <strong>{{ profileUser.postCount ?? posts.length }}</strong>
+                <span>Posts</span>
+              </div>
+              <div class="stat-item clickable" (click)="toggleFollowers()">
+                <strong>{{ profileUser.followerCount ?? profileUser.follower?.length ?? 0 }}</strong>
+                <span>Followers</span>
+              </div>
+              <div class="stat-item clickable" (click)="toggleFollowing()">
+                <strong>{{ profileUser.followingCount ?? profileUser.following?.length ?? 0 }}</strong>
+                <span>Following</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-actions-row">
+            <button *ngIf="!isOwnProfile" class="follow-btn" [class.following]="isFollowing" (click)="toggleFollow()">
+              {{ isFollowing ? 'Following ✓' : 'Follow' }}
+            </button>
+            <button *ngIf="!isOwnProfile" class="message-btn" (click)="goToChat()">
+              Message
+            </button>
+            <button *ngIf="isOwnProfile" class="edit-profile-btn" (click)="openEditModal()">
+              Edit Profile
+            </button>
+          </div>
+        </div>
+      </div>
+    </div><!-- /profile-header-card -->
+
+    <!-- Edit Profile Modal -->
+    <div class="modal-overlay" *ngIf="showEditModal" (click)="showEditModal = false">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Edit Profile</h3>
+          <button class="close-btn" (click)="showEditModal = false">
+            <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group avatar-upload-group" style="text-align: center; margin-bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+            <label style="align-self: flex-start; margin-bottom: 4px;">Profile Picture</label>
+            
+            <div class="avatar-preview-container" style="width: 90px; height: 90px; border-radius: 50%; overflow: hidden; border: 2px dashed var(--border); display: flex; align-items: center; justify-content: center; background: var(--bg);">
+              <img *ngIf="previewUrl" [src]="previewUrl" style="width: 100%; height: 100%; object-fit: cover;">
+              <span *ngIf="!previewUrl" style="font-size: 24px; font-weight: bold; color: var(--text-secondary);">
+                {{ (profileUser.userName || 'U')[0].toUpperCase() }}
+              </span>
+            </div>
+            
+            <input type="file" (change)="onFileSelected($event)" accept="image/*" [disabled]="isUploading" style="font-size: 0.85rem; color: var(--text-secondary);">
+          </div>
+
+          <div class="form-group banner-upload-group" style="text-align: center; margin-bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+            <label style="align-self: flex-start; margin-bottom: 4px;">Profile Banner</label>
+            
+            <div class="banner-preview-container" style="width: 100%; height: 100px; border-radius: var(--radius-sm); overflow: hidden; border: 2px dashed var(--border); display: flex; align-items: center; justify-content: center; background: var(--bg);">
+              <img *ngIf="previewBannerUrl" [src]="previewBannerUrl" style="width: 100%; height: 100%; object-fit: cover;">
+              <span *ngIf="!previewBannerUrl" style="font-size: 14px; color: var(--text-secondary);">No banner uploaded</span>
+            </div>
+            
+            <input type="file" (change)="onBannerSelected($event)" accept="image/*" [disabled]="isUploading" style="font-size: 0.85rem; color: var(--text-secondary);">
+            <small *ngIf="isUploading" style="color: var(--accent); font-weight: 600; margin-top: 5px;">Uploading to Cloudinary...</small>
+          </div>
+
+          <div class="form-group">
+            <label>Bio</label>
+            <textarea [(ngModel)]="editBio" placeholder="Tell us about yourself..." rows="4" [disabled]="isUploading"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel" (click)="showEditModal = false" [disabled]="isUploading">Cancel</button>
+          <button class="btn-save" (click)="saveProfile()" [disabled]="isUploading">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instagram-style Followers Modal Overlay -->
+    <div class="instagram-modal-overlay" *ngIf="showFollowers" (click)="closeFollowModals()">
+      <div class="instagram-modal-card" (click)="$event.stopPropagation()">
+        <div class="instagram-modal-header">
+          <h3 class="instagram-modal-title">Followers</h3>
+          <button class="instagram-modal-close" (click)="closeFollowModals()">
+            <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+          </button>
+        </div>
+        
+        <div class="instagram-modal-body">
+          <div class="instagram-modal-loading" *ngIf="listLoading">
+            <div class="instagram-spinner"></div>
+          </div>
+          
+          <div class="instagram-modal-empty" *ngIf="!listLoading && followers.length === 0">
+            No followers yet.
+          </div>
+          
+          <ul class="instagram-user-list" *ngIf="!listLoading && followers.length > 0">
+            <li class="instagram-user-row" *ngFor="let f of followers" (click)="navigateToUser(f.userName)">
+              <div class="instagram-user-avatar">
+                <img *ngIf="f.userProfile" [src]="f.userProfile" alt="avatar" class="avatar-img" />
+                <span *ngIf="!f.userProfile">{{ f.userName[0].toUpperCase() }}</span>
+              </div>
+              
+              <div class="instagram-user-info">
+                <span class="instagram-username">{{ f.userName }}</span>
+                <span class="instagram-handle">{{ '@' }}{{ f.userName.toLowerCase().replace(' ', '') }}</span>
+              </div>
+              
+              <div class="instagram-action-container" *ngIf="userService.currentUser?.userId !== f.userId">
+                <button class="instagram-follow-btn" 
+                        [class.following]="isUserFollowing(f.userId)"
+                        (click)="toggleFollowUser(f, $event)">
+                  {{ isUserFollowing(f.userId) ? 'Following' : 'Follow' }}
+                </button>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instagram-style Following Modal Overlay -->
+    <div class="instagram-modal-overlay" *ngIf="showFollowings" (click)="closeFollowModals()">
+      <div class="instagram-modal-card" (click)="$event.stopPropagation()">
+        <div class="instagram-modal-header">
+          <h3 class="instagram-modal-title">Following</h3>
+          <button class="instagram-modal-close" (click)="closeFollowModals()">
+            <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+          </button>
+        </div>
+        
+        <div class="instagram-modal-body">
+          <div class="instagram-modal-loading" *ngIf="listLoading">
+            <div class="instagram-spinner"></div>
+          </div>
+          
+          <div class="instagram-modal-empty" *ngIf="!listLoading && followings.length === 0">
+            Not following anyone yet.
+          </div>
+          
+          <ul class="instagram-user-list" *ngIf="!listLoading && followings.length > 0">
+            <li class="instagram-user-row" *ngFor="let f of followings" (click)="navigateToUser(f.userName)">
+              <div class="instagram-user-avatar">
+                <img *ngIf="f.userProfile" [src]="f.userProfile" alt="avatar" class="avatar-img" />
+                <span *ngIf="!f.userProfile">{{ f.userName[0].toUpperCase() }}</span>
+              </div>
+              
+              <div class="instagram-user-info">
+                <span class="instagram-username">{{ f.userName }}</span>
+                <span class="instagram-handle">{{ '@' }}{{ f.userName.toLowerCase().replace(' ', '') }}</span>
+              </div>
+              
+              <div class="instagram-action-container" *ngIf="userService.currentUser?.userId !== f.userId">
+                <button class="instagram-follow-btn" 
+                        [class.following]="isUserFollowing(f.userId)"
+                        (click)="toggleFollowUser(f, $event)">
+                  {{ isUserFollowing(f.userId) ? 'Following' : 'Follow' }}
+                </button>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Avatar Fullscreen Lightbox Modal (Instagram style) -->
+    <div class="avatar-preview-modal-overlay" *ngIf="showAvatarPreviewModal" (click)="showAvatarPreviewModal = false">
+      <button class="avatar-preview-close-btn" (click)="showAvatarPreviewModal = false">
+        <lucide-icon [img]="XIcon" size="24"></lucide-icon>
+      </button>
+      <div class="avatar-preview-modal-content" (click)="$event.stopPropagation()">
+        <img [src]="profileUser.userProfile" alt="Full Profile Pic" class="avatar-preview-fullscreen-img">
+      </div>
+    </div>
+
+    <!-- Image Adjustment Cropper Modal -->
+    <div class="modal-overlay cropper-modal-overlay" *ngIf="showCropperModal" (click)="showCropperModal = false">
+      <div class="modal-content cropper-modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Adjust Photo</h3>
+          <button class="close-btn" (click)="showCropperModal = false">
+            <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+          </button>
+        </div>
+
+        <div class="modal-body cropper-modal-body">
+          <p class="cropper-instruction">Drag to reposition, use slider to zoom</p>
+
+          <!-- Viewport Container -->
+          <div class="cropper-viewport-container" 
+               (mousemove)="onCropperDrag($event)" 
+               (mouseup)="endCropperDrag()" 
+               (mouseleave)="endCropperDrag()"
+               (touchmove)="onCropperDrag($event)"
+               (touchend)="endCropperDrag()">
+
+            <!-- Guideline Overlay Frame -->
+            <div id="cropperGuide" 
+                 [class.cropper-guide-avatar]="cropperMode === 'avatar'" 
+                 [class.cropper-guide-banner]="cropperMode === 'banner'">
+
+              <!-- Zoomable/Pannable Image -->
+              <img id="cropperImage" 
+                   [src]="cropperImageSrc" 
+                   [style.transform]="'translate(' + cropperPanX + 'px, ' + cropperPanY + 'px) scale(' + cropperZoom + ')'"
+                   (mousedown)="startCropperDrag($event)"
+                   (touchstart)="startCropperDrag($event)"
+                   class="cropper-source-img"
+                   alt="Adjust photo">
+            </div>
+          </div>
+
+          <!-- Zoom Controls -->
+          <div class="cropper-zoom-controls">
+            <span class="zoom-icon zoom-out">➖</span>
+            <input type="range" 
+                   min="1" 
+                   max="3" 
+                   step="0.01" 
+                   [(ngModel)]="cropperZoom" 
+                   class="cropper-zoom-slider">
+            <span class="zoom-icon zoom-in">➕</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-cancel" (click)="showCropperModal = false">Cancel</button>
+          <button class="btn-save btn-apply-crop" (click)="applyCrop()">Apply Crop</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="profile-tabs">
+      <button class="tab-btn" [class.active]="activeTab === 'posts'" (click)="activeTab = 'posts'">Posts</button>
+      <button class="tab-btn" [class.active]="activeTab === 'comments'" (click)="activeTab = 'comments'">Commented
+        Posts</button>
+    </div>
+
+    <!-- Content Area -->
+    <div class="profile-content-area">
+
+      <!-- User's Posts Tab -->
+      <ng-container *ngIf="activeTab === 'posts'">
+        <div class="no-posts" *ngIf="posts.length === 0">No posts yet.</div>
+        <div class="post-card" *ngFor="let post of posts">
+          <div class="post-header">
+            <div class="p-avatar">
+              <img *ngIf="post.userProfile || profileUser.userProfile" [src]="post.userProfile || profileUser.userProfile" alt="avatar" class="avatar-img" />
+              <span *ngIf="!(post.userProfile || profileUser.userProfile)">{{ (profileUser.userName || 'U')[0].toUpperCase() }}</span>
+            </div>
+            <div class="post-meta">
+              <span class="post-name">{{ profileUser.userName }}</span>
+              <span class="post-handle">{{ '@' }}{{ profileUser.userName.toLowerCase().replace(' ', '') }}</span>
+              <span class="post-dot">·</span>
+              <span class="post-time">{{ calculateTimeAgo(post.createdAt) }}</span>
+
+            </div>
+            <div class="post-header-actions">
+              <button *ngIf="isOwnProfile" class="delete-post-btn" [class.confirming]="post.confirmDelete"
+                (click)="deletePost(post)" title="Delete Post">
+                {{ post.confirmDelete ? 'Confirm?' : 'Delete' }}
+              </button>
+              <button class="more-btn">
+                <lucide-icon [img]="MoreVerticalIcon" size="20"></lucide-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="post-body">
+            <p class="post-text">{{ post.title }}</p>
+
+            <div class="post-tags" *ngIf="post.tags && post.tags.length > 0">
+              <span class="post-tag" *ngFor="let tag of post.tags" style="color:rgb(204, 65, 65)">{{tag}} .</span>
+            </div>
+          </div>
+
+          <div class="post-actions">
+            <button class="action-btn" [class.liked]="post.likedByUser" (click)="likePost(post)">
+              <lucide-icon [img]="HeartIcon" size="20" [style.color]="post.likedByUser ? '#ef4444' : ''"
+                [style.fill]="post.likedByUser ? '#ef4444' : 'none'"></lucide-icon>
+              <span>{{ post.likeCount || 0 }}</span>
+            </button>
+            <button class="action-btn" (click)="post.showCommentBox = !post.showCommentBox">
+              <lucide-icon [img]="MessageCircleIcon" size="20"></lucide-icon>
+              <span>{{ post.comments?.length || 0 }}</span>
+            </button>
+            <div class="p-spacer"></div>
+            <div class="p-spacer"></div>
+            <button class="action-btn" [class.saved]="post.savedByUser" (click)="savePost(post)">
+              <lucide-icon [img]="BookmarkIcon" size="20" [style.color]="post.savedByUser ? '#f59e0b' : ''"
+                [style.fill]="post.savedByUser ? '#f59e0b' : 'none'"></lucide-icon>
+            </button>
+          </div>
+
+          <!-- Comments Section -->
+          <div class="comment-box" *ngIf="post.showCommentBox">
+            <div class="comment-input-row">
+              <input type="text" placeholder="Write a comment..." [(ngModel)]="post.newCommentText"
+                (keyup.enter)="addComment(post)">
+              <button class="post-reply-btn" (click)="addComment(post)" [disabled]="!post.newCommentText">Reply</button>
+            </div>
+            <div class="comments-list">
+              <div class="comment-item" *ngFor="let c of post.comments">
+                <div class="comment-avatar">
+                  <img *ngIf="c.userProfile" [src]="c.userProfile" alt="avatar" class="avatar-img" />
+                  <span *ngIf="!c.userProfile">{{ (c.username || 'U')[0].toUpperCase() }}</span>
+                </div>
+                <div class="comment-content">
+                  <div class="comment-header">
+                    <span class="comment-user">{{ c.username || c.userName || 'User' }}</span>
+                    <span class="comment-time">{{ calculateTimeAgo(c.edited) }}</span>
+
+                  </div>
+                  <p class="comment-text">{{ c.comment }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Commented Posts Tab -->
+      <ng-container *ngIf="activeTab === 'comments'">
+        <div class="no-posts" *ngIf="commentedPosts.length === 0">No commented posts yet.</div>
+        <div class="post-card" *ngFor="let post of commentedPosts">
+          <div class="post-header">
+            <div class="p-avatar">
+              <img *ngIf="post.userProfile" [src]="post.userProfile" alt="avatar" class="avatar-img" />
+              <span *ngIf="!post.userProfile">{{ (post.userName || 'U')[0].toUpperCase() }}</span>
+            </div>
+            <div class="post-meta">
+              <span class="post-name">{{ post.userName }}</span>
+              <span class="post-handle">{{ '@' }}{{ post.userName?.toLowerCase()?.replace(' ', '') }}</span>
+              <span class="post-dot">·</span>
+              <span class="post-time">{{ calculateTimeAgo(post.createdAt) }}</span>
+            </div>
+            <div class="post-header-actions">
+              <button *ngIf="post.userName === userService.currentUser?.userName" class="delete-post-btn"
+                [class.confirming]="post.confirmDelete" (click)="deletePost(post)" title="Delete Post">
+                {{ post.confirmDelete ? 'Confirm?' : 'Delete' }}
+              </button>
+              <button class="more-btn">
+                <lucide-icon [img]="MoreVerticalIcon" size="20"></lucide-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="post-body">
+            <p class="post-text">{{ post.title }}</p>
+          </div>
+
+          <div class="post-actions">
+            <button class="action-btn" [class.liked]="post.likedByUser" (click)="likePost(post)">
+              <lucide-icon [img]="HeartIcon" size="20" [style.color]="post.likedByUser ? '#ef4444' : ''"
+                [style.fill]="post.likedByUser ? '#ef4444' : 'none'"></lucide-icon>
+              <span>{{ post.likeCount || 0 }}</span>
+            </button>
+            <button class="action-btn" (click)="post.showCommentBox = !post.showCommentBox">
+              <lucide-icon [img]="MessageCircleIcon" size="20"></lucide-icon>
+              <span>{{ post.comments?.length || 0 }}</span>
+            </button>
+            <div class="p-spacer"></div>
+            <div class="p-spacer"></div>
+            <button class="action-btn" [class.saved]="post.savedByUser" (click)="savePost(post)">
+              <lucide-icon [img]="BookmarkIcon" size="20" [style.color]="post.savedByUser ? '#f59e0b' : ''"
+                [style.fill]="post.savedByUser ? '#f59e0b' : 'none'"></lucide-icon>
+            </button>
+          </div>
+
+          <!-- Comments Section -->
+          <div class="comment-box" *ngIf="post.showCommentBox">
+            <div class="comment-input-row">
+              <input type="text" placeholder="Write a comment..." [(ngModel)]="post.newCommentText"
+                (keyup.enter)="addComment(post)">
+              <button class="post-reply-btn" (click)="addComment(post)" [disabled]="!post.newCommentText">Reply</button>
+            </div>
+            <div class="comments-list">
+              <div class="comment-item" *ngFor="let c of post.comments">
+                <div class="comment-avatar">
+                  <img *ngIf="c.userProfile" [src]="c.userProfile" alt="avatar" class="avatar-img" />
+                  <span *ngIf="!c.userProfile">{{ (c.username || 'U')[0].toUpperCase() }}</span>
+                </div>
+                <div class="comment-content">
+                  <div class="comment-header">
+                    <span class="comment-user">{{ c.username || c.userName || 'User' }}</span>
+                    <span class="comment-time">{{ calculateTimeAgo(c.edited) }}</span>
+                  </div>
+                  <p class="comment-text">{{ c.comment }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+    </div><!-- /profile-content-area -->
+
+  </div><!-- /profile-container -->
+</div>
+
+<ng-template #loadingTpl>
+  <div class="loading-state">
+    <div class="loader"></div>
+    <p>Loading profile...</p>
+  </div>
+</ng-template>
+
+<ng-template #errorTpl>
+  <div class="error-state">
+    <lucide-icon [img]="XIcon" size="48" color="#e53e3e"></lucide-icon>
+    <h3>User not found</h3>
+    <p>The profile you're looking for doesn't exist or is unavailable.</p>
+    <button class="btn-primary" [routerLink]="['/feed']">Go back to Feed</button>
+  </div>
+</ng-template>

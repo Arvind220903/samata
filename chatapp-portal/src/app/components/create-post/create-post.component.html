@@ -1,0 +1,92 @@
+<div class="create-post-container">
+  <div class="create-post-card">
+    <h2 class="create-post-title">Create New Post</h2>
+    <form (ngSubmit)="onSubmit()" #postForm="ngForm" class="create-post-form">
+      <div class="form-group">
+        <label for="title">What's on your mind?</label>
+        <textarea 
+          id="title" 
+          name="title" 
+          [(ngModel)]="title" 
+          rows="5" 
+          required 
+          placeholder="Write your post content or paste an image URL here..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <div class="location-input-wrapper">
+          <input 
+            type="text" 
+            id="location" 
+            name="location" 
+            [(ngModel)]="locationName" 
+            (input)="onLocationInput()"
+            placeholder="Search location (optional)"
+            [disabled]="isLocating"
+            autocomplete="off">
+          
+          <div class="locating-overlay" *ngIf="isLocating">
+            <div class="mini-spinner"></div>
+            <span>Finding location...</span>
+          </div>
+
+          <button 
+            type="button" 
+            class="pin-btn" 
+            [class.locating]="isLocating"
+            (click)="getLocation()" 
+            [title]="isLocating ? 'Locating...' : 'Get current location'">
+            <span class="emoji-pin">📍</span>
+          </button>
+
+          <!-- Recommendations Dropdown -->
+          <div class="recommendations-dropdown" *ngIf="showRecommendations">
+            <div 
+              class="recommendation-item" 
+              *ngFor="let loc of recommendations" 
+              (click)="selectRecommendation(loc)">
+              <div class="loc-icon-wrapper">
+                <lucide-icon [img]="MapPinIcon" size="18"></lucide-icon>
+              </div>
+              <div class="loc-text">{{ loc.display_name }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="tags">Tags (separated by space or comma)</label>
+        <div class="tag-input-wrapper">
+          <input 
+            type="text" 
+            id="tags" 
+            name="tags" 
+            [(ngModel)]="tagsString" 
+            (input)="onTagInput()"
+            placeholder="e.g. nature travel fun (or comma separated)"
+            autocomplete="off">
+          
+          <!-- Tag Recommendations Dropdown -->
+          <div class="recommendations-dropdown" *ngIf="showTagRecommendations">
+            <div 
+              class="recommendation-item" 
+              *ngFor="let tag of tagRecommendations" 
+              (click)="selectTag(tag.tags)">
+              <div class="loc-icon-wrapper">
+                <span class="tag-hash">#</span>
+              </div>
+              <div class="loc-text">{{ tag.tags }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/feed" class="cancel-btn">Cancel</a>
+        <button type="submit" class="submit-btn" [disabled]="isSubmitting || !postForm.form.valid">
+          {{ isSubmitting ? 'Posting...' : 'Post' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
