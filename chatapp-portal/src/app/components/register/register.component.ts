@@ -36,7 +36,7 @@ export class RegisterComponent implements OnInit {
 
       google.accounts.id.renderButton(
         document.getElementById('google-btn'),
-        { theme: 'outline', size: 'large', width: '100%', text: 'signup_with' }
+        { theme: 'outline', size: 'large', width: 320, text: 'signup_with' }
       );
     }
   }

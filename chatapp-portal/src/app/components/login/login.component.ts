@@ -41,7 +41,7 @@ export class LoginComponent implements OnInit {
 
       google.accounts.id.renderButton(
         document.getElementById('google-btn'),
-        { theme: 'outline', size: 'large', width: '100%', text: 'signin_with' }
+        { theme: 'outline', size: 'large', width: 320, text: 'signin_with' }
       );
     }
   }
