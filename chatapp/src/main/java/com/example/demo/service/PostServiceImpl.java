@@ -296,6 +296,7 @@ public class PostServiceImpl implements PostService {
 			return new ArrayList<>();
 		int userId = user.getUserId();
 
+		/*
 		Set<PostEntity> pool = new java.util.LinkedHashSet<>();
 
 		List<PostEntity> following = getFollowing(userId);
@@ -335,6 +336,10 @@ public class PostServiceImpl implements PostService {
 				user.getSeenPost().add(p);
 		}
 		userRepo.save(user);
+		*/
+
+		Pageable p = PageRequest.of(pageNumber, pageSize);
+		List<PostEntity> result = postRepo.findAllByOrderByPostIdDesc(p);
 
 		Set<Integer> likedPostIds = new HashSet<>();
 		if (user.getLikes() != null) {
@@ -345,8 +350,8 @@ public class PostServiceImpl implements PostService {
 
 		Set<Integer> savedPostIds = new HashSet<>();
 		if (user.getSaved() != null) {
-			for (PostEntity p : user.getSaved()) {
-				savedPostIds.add(p.getPostId());
+			for (PostEntity post : user.getSaved()) {
+				savedPostIds.add(post.getPostId());
 			}
 		}
 		
@@ -359,18 +364,18 @@ public class PostServiceImpl implements PostService {
 		for (UserEntity u : users)
 			map.put(u.getUserId(), u);
 
-		for (PostEntity p : result) {
-			UserEntity author = map.get(p.getUser());
+		for (PostEntity post : result) {
+			UserEntity author = map.get(post.getUser());
 			if (author != null) {
-				if (p.getUserName() == null) {
-					p.setUserName(author.getUserName());
+				if (post.getUserName() == null) {
+					post.setUserName(author.getUserName());
 				}
-				p.setUserProfile(author.getUserProfile());
+				post.setUserProfile(author.getUserProfile());
 			}
 			// Set Liked status
-			p.setLikedByUser(likedPostIds.contains(p.getPostId()));
+			post.setLikedByUser(likedPostIds.contains(post.getPostId()));
 			// Set Saved status
-			p.setSaveByuser(savedPostIds.contains(p.getPostId()));
+			post.setSaveByuser(savedPostIds.contains(post.getPostId()));
 		}
 
 		populateCommentsUserProfile(result);
