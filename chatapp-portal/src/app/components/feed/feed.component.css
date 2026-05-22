@@ -23,16 +23,15 @@
 
 .feed-container {
   width: 100%;
-  padding: 24px 5px 80px;
+  padding: 24px 0 80px;
   margin: 0;
 }
 
 .posts-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   width: 100%;
-  align-items: start;
 }
 
 /* Ensure the create post card spans the full width of the grid or stays at top */

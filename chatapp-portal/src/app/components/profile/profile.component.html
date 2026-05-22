@@ -285,9 +285,6 @@
                 (click)="deletePost(post)" title="Delete Post">
                 {{ post.confirmDelete ? 'Confirm?' : 'Delete' }}
               </button>
-              <button class="more-btn">
-                <lucide-icon [img]="MoreVerticalIcon" size="20"></lucide-icon>
-              </button>
             </div>
           </div>
 
@@ -368,9 +365,6 @@
               <button *ngIf="post.userName === userService.currentUser?.userName" class="delete-post-btn"
                 [class.confirming]="post.confirmDelete" (click)="deletePost(post)" title="Delete Post">
                 {{ post.confirmDelete ? 'Confirm?' : 'Delete' }}
-              </button>
-              <button class="more-btn">
-                <lucide-icon [img]="MoreVerticalIcon" size="20"></lucide-icon>
               </button>
             </div>
           </div>

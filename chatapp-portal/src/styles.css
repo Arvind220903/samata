@@ -195,8 +195,8 @@ img.avatar-img {
 
 /* Main Wrapper */
 .main-wrapper {
-  display: flex; max-width: 800px; margin: 60px auto 0;
-  padding: 24px 16px; gap: 32px; width: 100%;
+  display: flex; max-width: 100%; margin: 60px auto 0;
+  padding: 24px 5px; gap: 32px; width: 100%;
 }
 
 @media (max-width: 768px) {
