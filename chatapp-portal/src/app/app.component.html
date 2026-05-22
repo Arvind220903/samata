@@ -2,9 +2,14 @@
 
   <!-- Top Navbar -->
   <header class="top-nav" *ngIf="isLoggedIn">
-    <div class="nav-brand" routerLink="/feed">
-      <div class="brand-logo">S</div>
-      <span class="brand-text">Samata</span>
+    <div class="nav-left" style="display: flex; align-items: center; gap: 16px;">
+      <button class="icon-btn menu-toggle-btn" (click)="toggleSidebar()">
+        <lucide-icon [img]="MenuIcon" size="26"></lucide-icon>
+      </button>
+      <div class="nav-brand" routerLink="/feed">
+        <div class="brand-logo">S</div>
+        <span class="brand-text">Samata</span>
+      </div>
     </div>
 
     <div class="nav-search-container">
@@ -50,16 +55,19 @@
   <!-- Main Content Wrapper -->
   <div class="main-wrapper">
 
+    <!-- Sidebar Overlay Backdrop -->
+    <div class="sidebar-backdrop" *ngIf="isLoggedIn && isSidebarOpen" (click)="toggleSidebar()"></div>
+
     <!-- Left Sidebar -->
-    <aside class="sidebar" *ngIf="isLoggedIn">
+    <aside class="sidebar" *ngIf="isLoggedIn" [class.sidebar-open]="isSidebarOpen">
       <!-- Profile Summary Card -->
       <div class="profile-summary" *ngIf="userService.currentUser$ | async as user">
-        <div class="profile-summary-avatar" [routerLink]="['/profile', user.userName]">
+        <div class="profile-summary-avatar" [routerLink]="['/profile', user.userName]" (click)="isSidebarOpen = false">
           <img *ngIf="user.userProfile" [src]="user.userProfile" alt="avatar" class="avatar-img" />
           <span *ngIf="!user.userProfile">{{ user.userName.charAt(0).toUpperCase() }}</span>
         </div>
-        <h3 class="profile-summary-name clickable" [routerLink]="['/profile', user.userName]">{{ user.userName }}</h3>
-        <p class="profile-summary-handle clickable" [routerLink]="['/profile', user.userName]">{{ '@' +
+        <h3 class="profile-summary-name clickable" [routerLink]="['/profile', user.userName]" (click)="isSidebarOpen = false">{{ user.userName }}</h3>
+        <p class="profile-summary-handle clickable" [routerLink]="['/profile', user.userName]" (click)="isSidebarOpen = false">{{ '@' +
           user.userName.toLowerCase().replace(' ', '') }}</p>
 
         <div class="profile-stats">
@@ -109,31 +117,31 @@
 
       <!-- Navigation Links -->
       <nav class="side-nav">
-        <a routerLink="/feed" routerLinkActive="active" class="nav-link">
+        <a routerLink="/feed" routerLinkActive="active" class="nav-link" (click)="isSidebarOpen = false">
           <lucide-icon [img]="HomeIcon" size="24"></lucide-icon> Feed
         </a>
-        <a routerLink="/explore" routerLinkActive="active" class="nav-link">
+        <a routerLink="/explore" routerLinkActive="active" class="nav-link" (click)="isSidebarOpen = false">
           <lucide-icon [img]="CompassIcon" size="24"></lucide-icon> Explore
         </a>
-        <a routerLink="/map" routerLinkActive="active" class="nav-link">
+        <a routerLink="/map" routerLinkActive="active" class="nav-link" (click)="isSidebarOpen = false">
           <lucide-icon [img]="MapIcon" size="24"></lucide-icon> Map
         </a>
-        <a routerLink="/trending-tags" routerLinkActive="active" class="nav-link">
+        <a routerLink="/trending-tags" routerLinkActive="active" class="nav-link" (click)="isSidebarOpen = false">
           <lucide-icon [img]="HashIcon" size="24"></lucide-icon> Trending Tags
         </a>
-        <a routerLink="/messages" routerLinkActive="active" class="nav-link">
+        <a routerLink="/messages" routerLinkActive="active" class="nav-link" (click)="isSidebarOpen = false">
           <lucide-icon [img]="MailIcon" size="24"></lucide-icon> Messages
           <span class="nav-badge" *ngIf="((userService.currentUser$ | async)?.unSeenMsgByUser ?? 0) > 0">
             {{ (userService.currentUser$ | async)?.unSeenMsgByUser }}
           </span>
         </a>
-        <a routerLink="/saved" routerLinkActive="active" class="nav-link">
+        <a routerLink="/saved" routerLinkActive="active" class="nav-link" (click)="isSidebarOpen = false">
           <lucide-icon [img]="SaveIcon" size="24"></lucide-icon> Saved
         </a>
-        <a routerLink="/likes" routerLinkActive="active" class="nav-link">
+        <a routerLink="/likes" routerLinkActive="active" class="nav-link" (click)="isSidebarOpen = false">
           <lucide-icon [img]="HeartIcon" size="24"></lucide-icon> Likes
         </a>
-        <a href="javascript:void(0)" class="nav-link logout-link" (click)="logout()">
+        <a href="javascript:void(0)" class="nav-link logout-link" (click)="logout(); isSidebarOpen = false">
           <lucide-icon [img]="LogOutIcon" size="24"></lucide-icon> Logout
         </a>
       </nav>
@@ -147,7 +155,7 @@
   </div>
 
   <!-- Floating Action Button for Create Post -->
-  <button class="fab-create-post" routerLink="/create-post" *ngIf="isLoggedIn" title="Create New Post">
+  <button class="fab-create-post" routerLink="/create-post" *ngIf="isLoggedIn && !router.url.includes('/messages')" title="Create New Post">
     <lucide-icon [img]="PlusSquareIcon" size="28"></lucide-icon>
   </button>
 </div>

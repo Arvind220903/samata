@@ -236,10 +236,17 @@
 }
 
 .post-text {
-  font-size: 1.05rem;
-  line-height: 1.6;
+  font-size: 0.95rem;
+  line-height: 1.5;
   white-space: pre-wrap;
   color: var(--text);
+}
+
+@media (max-width: 768px) {
+  .post-text {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
 }
 
 .post-actions {

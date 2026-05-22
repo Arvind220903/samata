@@ -1,8 +1,8 @@
-<div class="chat-layout">
+<div class="chat-layout" [class.has-selection]="selectedContact !== null">
   <!-- Sidebar -->
   <aside class="chat-sidebar">
     <header class="sidebar-header">
-      <h2>Messages</h2>
+      <h2>{{ userService.currentUser?.userName || 'Messages' }}</h2>
       <button class="icon-btn"><lucide-icon [img]="MessageSquareIcon" size="20"></lucide-icon></button>
     </header>
 
@@ -44,6 +44,9 @@
     <ng-container *ngIf="selectedContact; else noSelection">
       <header class="chat-header">
         <div class="header-user">
+          <button class="icon-btn mobile-back-btn" (click)="selectedContact = null" *ngIf="selectedContact">
+            <lucide-icon [img]="ChevronLeftIcon" size="24"></lucide-icon>
+          </button>
           <div class="contact-avatar small">
             <img *ngIf="selectedContact.userProfile" [src]="selectedContact.userProfile" alt="avatar" class="avatar-img" />
             <span *ngIf="!selectedContact.userProfile">{{ selectedContact.userName.charAt(0).toUpperCase() || '?' }}</span>

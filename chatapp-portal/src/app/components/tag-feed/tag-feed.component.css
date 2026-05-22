@@ -99,10 +99,17 @@
 }
 
 .post-text {
-  font-size: 1rem;
+  font-size: 0.95rem;
   color: var(--text);
   line-height: 1.5;
   margin-bottom: 12px;
+}
+
+@media (max-width: 768px) {
+  .post-text {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
 }
 
 .post-tag {

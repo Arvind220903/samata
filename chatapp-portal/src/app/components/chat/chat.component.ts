@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, ViewChild, ElementRef, NgZone } from '@an
 import { CommonModule } from '@angular/common';
 import { ChatService, Message } from '../../services/chat.service';
 import { UserService, User } from '../../services/user.service';
-import { LucideAngularModule, Send, User as UserIcon, Search, MoreVertical, MessageSquare } from 'lucide-angular';
+import { LucideAngularModule, Send, User as UserIcon, Search, MoreVertical, MessageSquare, ChevronLeft } from 'lucide-angular';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
@@ -28,6 +28,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   SearchIcon = Search;
   MoreVerticalIcon = MoreVertical;
   MessageSquareIcon = MessageSquare;
+  ChevronLeftIcon = ChevronLeft;
 
   private socketSubscription?: Subscription;
   private userSubscription?: Subscription;

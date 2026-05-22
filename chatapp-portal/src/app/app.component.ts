@@ -6,7 +6,7 @@ import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter } from 'rxjs/operators';
 import { UserService, User } from './services/user.service';
 import { PostService } from './services/post.service';
-import { LucideAngularModule, Search, Bell, Mail, Home, Compass, Bookmark, Save, Heart, Settings, LogOut, PlusSquare, X, Users, Hash, Map } from 'lucide-angular';
+import { LucideAngularModule, Search, Bell, Mail, Home, Compass, Bookmark, Save, Heart, Settings, LogOut, PlusSquare, X, Users, Hash, Map, Menu } from 'lucide-angular';
 
 @Component({
   selector: 'app-root',
@@ -37,7 +37,13 @@ export class AppComponent {
   UsersIcon = Users;
   HashIcon = Hash;
   MapIcon = Map;
+  MenuIcon = Menu;
 
+  isSidebarOpen = false;
+
+  toggleSidebar() {
+    this.isSidebarOpen = !this.isSidebarOpen;
+  }
   notifLoading = false;
   unreadNotificationsCount = 0;
 
