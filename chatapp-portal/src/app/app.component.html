@@ -2,7 +2,7 @@
 
   <!-- Top Navbar -->
   <header class="top-nav" *ngIf="isLoggedIn">
-    <div class="nav-left" style="display: flex; align-items: center; gap: 16px;">
+    <div class="nav-left">
       <button class="icon-btn menu-toggle-btn" (click)="toggleSidebar()">
         <lucide-icon [img]="MenuIcon" size="26"></lucide-icon>
       </button>
@@ -43,7 +43,7 @@
         </button>
       </div>
 
-      <div class="nav-avatar">
+      <div class="nav-avatar" [routerLink]="['/profile', (userService.currentUser$ | async)?.userName]">
         <img *ngIf="(userService.currentUser$ | async)?.userProfile as profilePic" [src]="profilePic" alt="avatar" class="avatar-img" />
         <span *ngIf="!(userService.currentUser$ | async)?.userProfile">
           {{ (userService.currentUser$ | async)?.userName?.[0]?.toUpperCase() || '?' }}

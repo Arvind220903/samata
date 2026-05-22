@@ -51,6 +51,9 @@ button { font-family: var(--font); }
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 24px; z-index: 50;
 }
+.nav-left {
+  display: flex; align-items: center; gap: 16px;
+}
 .nav-brand {
   display: flex; align-items: center; gap: 12px; cursor: pointer;
 }
@@ -194,6 +197,12 @@ img.avatar-img {
 .main-wrapper {
   display: flex; max-width: 800px; margin: 60px auto 0;
   padding: 24px 16px; gap: 32px; width: 100%;
+}
+
+@media (max-width: 768px) {
+  .main-wrapper {
+    padding: 16px 0;
+  }
 }
 
 .app-container:not(.logged-in) .main-wrapper {
@@ -355,4 +364,32 @@ img.avatar-img {
   0% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
   100% { transform: translateY(0px); }
+}
+
+/* Mobile Navbar Optimization */
+@media (max-width: 768px) {
+  .top-nav {
+    padding: 0 12px;
+  }
+  .nav-left {
+    gap: 8px;
+  }
+  .brand-text {
+    display: none;
+  }
+  .nav-search-container {
+    flex: 1;
+    margin: 0 12px;
+  }
+  .nav-search {
+    width: 100%;
+    max-width: none;
+    padding: 6px 12px;
+  }
+  .nav-search input {
+    font-size: 0.85rem;
+  }
+  .nav-actions {
+    gap: 8px;
+  }
 }

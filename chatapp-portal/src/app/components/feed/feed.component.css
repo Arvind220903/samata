@@ -23,7 +23,7 @@
 
 .feed-container {
   width: 100%;
-  padding: 24px 24px 80px;
+  padding: 24px 5px 80px;
   margin: 0;
 }
 
@@ -166,7 +166,7 @@
   background: rgba(15, 23, 34, 0.4);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 30px;
+  border-radius: 16px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
