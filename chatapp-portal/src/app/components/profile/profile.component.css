@@ -1135,3 +1135,52 @@
 }
 
 
+/* Mobile Responsiveness for Profile */
+@media (max-width: 768px) {
+  .profile-header-card {
+    border-radius: 16px;
+    margin-bottom: 16px;
+  }
+  .profile-banner {
+    height: 160px;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+  }
+  .profile-header-content {
+    padding: 0 16px 20px;
+  }
+  .profile-avatar-wrapper {
+    margin-top: -50px;
+  }
+  .profile-avatar-lg, .profile-avatar-img {
+    width: 100px;
+    height: 100px;
+    font-size: 2.5rem;
+  }
+  .profile-main-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .profile-name-section h2 {
+    font-size: 1.6rem;
+  }
+  .profile-actions-row {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .profile-stats-summary {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .profile-tabs {
+    gap: 16px;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 4px;
+  }
+  .tab-btn {
+    font-size: 0.95rem;
+    padding: 12px 4px;
+  }
+}
