@@ -19,6 +19,7 @@ export interface Post {
   savedByUser?: boolean;       // frontend working field (normalised from saveByuser)
   displayTime?: string;
   tags?: string[];
+  expanded?: boolean;
   confirmDelete?: boolean;
   latitude?: number;
   longitude?: number;

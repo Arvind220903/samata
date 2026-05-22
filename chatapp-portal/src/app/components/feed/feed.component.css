@@ -28,10 +28,11 @@
 }
 
 .posts-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
   width: 100%;
+  align-items: start;
 }
 
 /* Ensure the create post card spans the full width of the grid or stays at top */
@@ -188,7 +189,7 @@
 .post-header {
   display: flex;
   align-items: center;
-  padding: 24px 24px 16px;
+  padding: 16px 16px 8px;
   gap: 14px;
 }
 
@@ -232,7 +233,7 @@
 }
 
 .post-body {
-  padding: 0 24px 16px;
+  padding: 0 16px 8px;
 }
 
 .post-text {
@@ -252,9 +253,9 @@
 .post-actions {
   display: flex;
   align-items: center;
-  padding: 12px 24px;
+  padding: 8px 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
-  gap: 28px;
+  gap: 20px;
 }
 
 .action-btn {

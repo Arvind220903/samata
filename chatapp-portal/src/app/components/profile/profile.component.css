@@ -332,9 +332,10 @@
 
 /* ─── Posts ───────────────────────────────────────── */
 .profile-content-area {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: start;
 }
 
 .post-card {
@@ -342,7 +343,7 @@
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 16px;
-  padding: 24px;
+  padding: 16px;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 }
@@ -356,7 +357,7 @@
 .post-header {
   display: flex;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 .p-avatar {
@@ -386,7 +387,7 @@
 .post-dot { color: var(--text-tertiary); }
 .post-time { color: var(--text-tertiary); font-size: 0.9rem; font-weight: 500; }
 
-.post-body { margin-bottom: 20px; }
+.post-body { margin-bottom: 12px; }
 .post-text { font-size: 0.95rem; line-height: 1.5; color: var(--text); margin: 0; }
 
 @media (max-width: 768px) {

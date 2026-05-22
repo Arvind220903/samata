@@ -348,6 +348,17 @@ img.avatar-img {
   background: var(--text-tertiary);
 }
 
+.show-more-link {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+  margin-left: 6px;
+  font-size: 0.9rem;
+}
+.show-more-link:hover {
+  text-decoration: underline;
+}
+
 /* Premium Animations */
 @keyframes slideUpFade {
   from { opacity: 0; transform: translateY(20px); }
