@@ -61,12 +61,16 @@ public class MessageServiceImpl implements MessageService {
 		Set<UserEntity> receiverChats = r.getChatWith();
 		if (receiverChats == null) receiverChats = new HashSet<>();
 
-		if (!senderChats.contains(r)) {
-			log.info("[MESSAGE TX LINK] First chat event. Creating chat contacts link between User ID: {} and User ID: {}", 
-					sender.getUserId(), r.getUserId());
+		boolean senderHasR = senderChats.stream().anyMatch(u -> u.getUserId() == r.getUserId());
+		boolean receiverHasS = receiverChats.stream().anyMatch(u -> u.getUserId() == sender.getUserId());
+
+		if (!senderHasR) {
+			log.info("[MESSAGE TX LINK] Adding receiver to sender's contacts.");
 			senderChats.add(r);
 			sender.setChatWith(senderChats);
-			
+		}
+		if (!receiverHasS) {
+			log.info("[MESSAGE TX LINK] Adding sender to receiver's contacts.");
 			receiverChats.add(sender);
 			r.setChatWith(receiverChats);
 		}
@@ -142,24 +146,35 @@ public class MessageServiceImpl implements MessageService {
 		}
 
 		Set<UserEntity> users = user1.getChatWith();
+		if (users == null) users = new HashSet<>();
+		
 		List<UserEntity> result = new ArrayList<>();
-		List<MessageEntity> lastMessages = user1.getLastMessages();
 		Map<Integer, Integer> map = user1.getUnSeenMsg();
 		if (map == null) map = new HashMap<>();
 				
 		for (UserEntity user : users) {
-			for (MessageEntity m : lastMessages) {
-				if (m.getSender() == user.getUserId() || m.getReceiver() == user.getUserId()) {
-					user.setLastmsg(m.getCreatedAt());
-					if (map.containsKey(user.getUserId())) {
-						user.setUnSeenMsgByUser(map.get(user.getUserId()));
-					}
-					result.add(user);
-					break;
-				}
+			if (user.getUserId() == user1.getUserId()) continue;
+			
+			List<MessageEntity> directMsgs = messageRepo.findDirectMessages(user1.getUserId(), user.getUserId());
+			if (directMsgs != null && !directMsgs.isEmpty()) {
+				MessageEntity lastMsg = directMsgs.get(directMsgs.size() - 1);
+				user.setLastmsg(lastMsg.getCreatedAt());
 			}
+			
+			if (map.containsKey(user.getUserId())) {
+				user.setUnSeenMsgByUser(map.get(user.getUserId()));
+			} else {
+				user.setUnSeenMsgByUser(0);
+			}
+			result.add(user);
 		}
-		result.remove(user1);
+		
+		result.sort((a, b) -> {
+			if (a.getLastmsg() == null && b.getLastmsg() == null) return 0;
+			if (a.getLastmsg() == null) return 1;
+			if (b.getLastmsg() == null) return -1;
+			return b.getLastmsg().compareTo(a.getLastmsg());
+		});
 		
 		log.info("[CONTACT SERVICE] Found {} active contacts for user Email: '{}'", result.size(), email);
 		return result;

@@ -90,7 +90,10 @@ export class ChatComponent implements OnInit, OnDestroy {
   loadContacts() {
     this.chatService.getContacts().subscribe({
       next: (data) => {
-        this.contacts = data || [];
+        this.contacts = (data || []).map(c => {
+          if (c.lastmsg && !c.lastmsg.endsWith('Z')) c.lastmsg += 'Z';
+          return c;
+        });
         
         // If a contact was selected via query parameters, find its full details in contacts list
         if (this.selectedContact) {
@@ -121,8 +124,12 @@ export class ChatComponent implements OnInit, OnDestroy {
     if (!contact.userId) return;
     this.chatService.getChatHistory(contact.userId).subscribe({
       next: (data) => {
-        const hasNewMessages = data && data.length !== this.messages.length;
-        this.messages = data || [];
+        const mappedData = (data || []).map(m => {
+          if (m.createdAt && !m.createdAt.endsWith('Z')) m.createdAt += 'Z';
+          return m;
+        });
+        const hasNewMessages = mappedData.length !== this.messages.length;
+        this.messages = mappedData;
         if (hasNewMessages) {
           this.scrollToBottom();
         }
@@ -167,6 +174,9 @@ export class ChatComponent implements OnInit, OnDestroy {
   }
 
   handleIncomingMessage(newMsg: Message) {
+    if (newMsg.createdAt && !newMsg.createdAt.endsWith('Z')) {
+      newMsg.createdAt += 'Z';
+    }
     const currentUserId = this.userService.currentUser?.userId;
 
     // 1. If we are the sender, hydrate the optimistic message with server data
