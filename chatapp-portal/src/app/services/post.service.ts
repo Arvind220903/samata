@@ -25,6 +25,7 @@ export interface Post {
   longitude?: number;
   locationName?: string;
   userProfile?: string;
+  postUrl?: string;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -67,6 +67,45 @@ export class ProfileComponent implements OnInit {
     this.showEditModal = true;
   }
 
+  editProfilePicture(event: Event) {
+    event.stopPropagation();
+    const fileInput = document.getElementById('avatarFileInput') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.click();
+    }
+  }
+
+  onAvatarFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.isUploading = true;
+      this.uploadFile(file).then(newUrl => {
+        if (this.profileUser) {
+          this.profileUser.userProfile = newUrl;
+          this.userService.updateProfile(this.profileUser).subscribe({
+            next: () => {
+              if (this.userService.currentUser) {
+                this.userService.currentUser.userProfile = newUrl;
+                localStorage.setItem('user', JSON.stringify(this.userService.currentUser));
+              }
+              this.isUploading = false;
+            },
+            error: (err) => {
+              console.error('Failed to update profile picture', err);
+              alert('Failed to update profile picture');
+              this.isUploading = false;
+            }
+          });
+        }
+      }).catch(err => {
+        console.error('Cloudinary upload failed:', err);
+        alert('Image upload failed.');
+        this.isUploading = false;
+      });
+      event.target.value = '';
+    }
+  }
+
   goToChat() {
     if (this.profileUser?.userId) {
       this.router.navigate(['/messages'], {

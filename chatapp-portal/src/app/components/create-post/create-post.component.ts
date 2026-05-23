@@ -2,9 +2,10 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import { PostService, Post } from '../../services/post.service';
 import { UserService } from '../../services/user.service';
-import { LucideAngularModule, MapPin } from 'lucide-angular';
+import { LucideAngularModule, MapPin, Image as ImageIcon } from 'lucide-angular';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
@@ -17,9 +18,14 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 })
 export class CreatePostComponent {
   MapPinIcon = MapPin;
+  ImageIcon = ImageIcon;
   title: string = '';
   tagsString: string = '';
   locationName: string = '';
+  imageUrl: string = '';
+  selectedFile: File | null = null;
+  showImageInput: boolean = false;
+  isUploadingImage: boolean = false;
   recommendations: any[] = [];
   tagRecommendations: any[] = [];
   isSubmitting = false;
@@ -32,7 +38,8 @@ export class CreatePostComponent {
   constructor(
     private postService: PostService,
     private userService: UserService,
-    private router: Router
+    private router: Router,
+    private http: HttpClient
   ) {
     this.locationSubject.pipe(
       debounceTime(400),
@@ -128,13 +135,55 @@ export class CreatePostComponent {
     this.recommendations = [];
   }
 
-  onSubmit() {
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.selectedFile = file;
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.imageUrl = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  uploadFile(file: File): Promise<string> {
+    const cloudName = 'dzovbx4ze';
+    const uploadPreset = 'profile_presets';
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', uploadPreset);
+
+    return new Promise((resolve, reject) => {
+      this.http.post<any>(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, formData).subscribe({
+        next: (response) => resolve(response.secure_url),
+        error: (err) => reject(err)
+      });
+    });
+  }
+
+  async onSubmit() {
     if (!this.title.trim()) {
       alert('Post content cannot be empty');
       return;
     }
 
     this.isSubmitting = true;
+
+    let finalImageUrl = this.imageUrl;
+    if (this.selectedFile) {
+      this.isUploadingImage = true;
+      try {
+        finalImageUrl = await this.uploadFile(this.selectedFile);
+      } catch (err) {
+        console.error('Image upload failed:', err);
+        alert('Image upload failed. Please try again.');
+        this.isSubmitting = false;
+        this.isUploadingImage = false;
+        return;
+      }
+      this.isUploadingImage = false;
+    }
     
     // Parse tags (comma separated)
     const tagsArray = this.tagsString
@@ -149,7 +198,8 @@ export class CreatePostComponent {
       title: this.title,
       tags: tagsArray,
       user: userId, // Send dummy or real userId, backend sets it anyway from Principal
-      locationName: this.locationName
+      locationName: this.locationName,
+      postUrl: finalImageUrl
     };
 
     this.postService.createPost(newPost).subscribe({

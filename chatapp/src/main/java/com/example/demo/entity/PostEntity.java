@@ -45,6 +45,8 @@ public class PostEntity {
 	@Transient
 	private String userProfile;
 	
+	private String postUrl;
+	
 	@Transient
 	private boolean isLikedByUser;
 	@Transient

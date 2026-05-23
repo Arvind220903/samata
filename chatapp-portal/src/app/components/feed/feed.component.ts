@@ -39,6 +39,8 @@ export class FeedComponent implements OnInit {
 
   // Create Post State
   newPostTitle = '';
+  newPostImageUrl = '';
+  showImageInput = false;
   selectedTags: string[] = [];
   showTagInput = false;
   tagInput = '';
@@ -207,13 +209,16 @@ export class FeedComponent implements OnInit {
       user: this.currentUser?.userId || 0,
       userName: this.currentUser?.userName,
       likeCount: 0,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      postUrl: this.newPostImageUrl
     };
 
     this.postService.createPost(newPost).subscribe({
       next: (res) => {
         this.posts = [res, ...this.posts];
         this.newPostTitle = '';
+        this.newPostImageUrl = '';
+        this.showImageInput = false;
         this.selectedTags = [];
         this.showTagInput = false;
         this.showToast('\u2713 Post created!', '#10b981');
