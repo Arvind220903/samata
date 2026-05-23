@@ -12,27 +12,6 @@
           required 
           placeholder="Write your post content or paste an image URL here..."></textarea>
       </div>
-      <div class="form-group">
-        <label for="imageUpload">Add a Photo</label>
-        <div class="image-input-wrapper" style="display: flex; gap: 8px; align-items: center;">
-          <button type="button" (click)="imageInput.click()" style="background: none; border: 1px solid #e5e7eb; padding: 8px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; color: #4b5563;">
-            <lucide-icon [img]="ImageIcon" size="20" style="color: #6b7280;"></lucide-icon>
-            Select Image
-          </button>
-          <input 
-            type="file" 
-            #imageInput
-            id="imageUpload" 
-            name="imageUpload" 
-            accept="image/*"
-            (change)="onFileSelected($event)"
-            style="display: none;">
-          <span *ngIf="selectedFile" style="font-size: 0.9em; color: #10b981;">{{ selectedFile.name }}</span>
-        </div>
-        <div *ngIf="imageUrl" style="margin-top: 10px; border-radius: 8px; overflow: hidden; border: 1px solid #e5e7eb;">
-          <img [src]="imageUrl" alt="Preview" style="width: 100%; display: block; object-fit: cover; max-height: 200px;">
-        </div>
-      </div>
       
       <div class="form-group">
         <div class="location-input-wrapper">
