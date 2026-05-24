@@ -49,7 +49,7 @@
                         <span class="message">{{ n.title }}</span>
                     </div>
                     <div class="notif-meta">
-                        <span class="time">{{ n.createdAt | date: 'MMM d, yyyy • h:mm a' }}</span>
+                        <span class="time">{{ (n.createdAt && !n.createdAt.endsWith('Z') ? n.createdAt + 'Z' : n.createdAt) | date: 'MMM d, yyyy • h:mm a' }}</span>
                         <span class="status-dot" *ngIf="!n.seen"></span>
                     </div>
                 </div>

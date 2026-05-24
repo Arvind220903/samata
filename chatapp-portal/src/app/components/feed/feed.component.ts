@@ -278,6 +278,7 @@ export class FeedComponent implements OnInit {
 
   public calculateTimeAgo(date: string | undefined): string {
     if (!date) return '';
+    if (!date.endsWith('Z')) date += 'Z';
     const diff = Date.now() - new Date(date).getTime();
     const mins = Math.floor(diff / 60000);
     if (mins < 1) return 'now';

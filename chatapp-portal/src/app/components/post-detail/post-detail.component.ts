@@ -93,6 +93,7 @@ export class PostDetailComponent implements OnInit {
 
   calculateTimeAgo(dateString?: string): string {
     if (!dateString) return '';
+    if (!dateString.endsWith('Z')) dateString += 'Z';
     const date = new Date(dateString);
     const now = new Date();
     const diff = Math.floor((now.getTime() - date.getTime()) / 1000);

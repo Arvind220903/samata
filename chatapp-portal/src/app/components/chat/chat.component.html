@@ -67,7 +67,7 @@
           <div class="message-bubble">
             {{ msg.msg }}
           </div>
-          <span class="msg-time">{{ msg.createdAt | date:'shortTime' }}</span>
+          <span class="msg-time">{{ msg.createdAt | date:'MMM d, yyyy • h:mm a' }}</span>
         </div>
 
         <div class="empty-chat" *ngIf="messages.length === 0">

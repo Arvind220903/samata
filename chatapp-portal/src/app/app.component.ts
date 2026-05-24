@@ -95,8 +95,10 @@ export class AppComponent {
   }
 
   logout() {
-    this.userService.logout();
-    this.router.navigate(['/login']);
+    if (confirm("Are you sure you want to logout?")) {
+      this.userService.logout();
+      this.router.navigate(['/login']);
+    }
   }
 
   onSearchInput() {

@@ -285,11 +285,16 @@
               <span class="post-time">{{ calculateTimeAgo(post.createdAt) }}</span>
 
             </div>
-            <div class="post-header-actions">
-              <button *ngIf="isOwnProfile" class="delete-post-btn" [class.confirming]="post.confirmDelete"
-                (click)="deletePost(post)" title="Delete Post">
-                {{ post.confirmDelete ? 'Confirm?' : 'Delete' }}
+            <div class="post-header-actions" style="position: relative;">
+              <button class="more-btn" *ngIf="isOwnProfile" (click)="post.showMenu = !post.showMenu">
+                <lucide-icon [img]="MoreVerticalIcon" size="18"></lucide-icon>
               </button>
+              <div class="dropdown-menu" *ngIf="post.showMenu" style="position: absolute; right: 0; top: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                <button class="delete-post-btn" [class.confirming]="post.confirmDelete"
+                  (click)="deletePost(post); post.showMenu = false" title="Delete Post" style="width: 100%; text-align: left; padding: 8px 16px; border: none; background: transparent; cursor: pointer; color: #ef4444; font-weight: 500;">
+                  {{ post.confirmDelete ? 'Confirm Delete?' : 'Delete Post' }}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -366,11 +371,16 @@
               <span class="post-dot">·</span>
               <span class="post-time">{{ calculateTimeAgo(post.createdAt) }}</span>
             </div>
-            <div class="post-header-actions">
-              <button *ngIf="post.userName === userService.currentUser?.userName" class="delete-post-btn"
-                [class.confirming]="post.confirmDelete" (click)="deletePost(post)" title="Delete Post">
-                {{ post.confirmDelete ? 'Confirm?' : 'Delete' }}
+            <div class="post-header-actions" style="position: relative;">
+              <button class="more-btn" *ngIf="post.userName === userService.currentUser?.userName" (click)="post.showMenu = !post.showMenu">
+                <lucide-icon [img]="MoreVerticalIcon" size="18"></lucide-icon>
               </button>
+              <div class="dropdown-menu" *ngIf="post.showMenu" style="position: absolute; right: 0; top: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                <button class="delete-post-btn" [class.confirming]="post.confirmDelete"
+                  (click)="deletePost(post); post.showMenu = false" title="Delete Post" style="width: 100%; text-align: left; padding: 8px 16px; border: none; background: transparent; cursor: pointer; color: #ef4444; font-weight: 500;">
+                  {{ post.confirmDelete ? 'Confirm Delete?' : 'Delete Post' }}
+                </button>
+              </div>
             </div>
           </div>
 

@@ -44,7 +44,7 @@ public class SecurityConfig {
 				.cors(customizer -> customizer.configurationSource(corsSource()))
 				.authorizeHttpRequests(request -> request
 						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-						.requestMatchers("/user/register", "/user/login", "/auth/**", "/ws-chat/**", "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
+						.requestMatchers("/user/register", "/user/login", "/auth/**", "/ws-chat/**", "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**", "/error").permitAll()
 						.requestMatchers("/messages/**").authenticated()
 						.anyRequest().authenticated())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

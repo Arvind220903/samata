@@ -21,6 +21,7 @@ export interface Post {
   tags?: string[];
   expanded?: boolean;
   confirmDelete?: boolean;
+  showMenu?: boolean;
   latitude?: number;
   longitude?: number;
   locationName?: string;
