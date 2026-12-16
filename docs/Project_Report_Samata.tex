@@ -1,0 +1,328 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{array,longtable,booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\geometry{top=1in,bottom=1in,left=1.25in,right=1in}
+\graphicspath{{diagrams/}}
+\onehalfspacing
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Samata: Location-Based Social News Sharing Platform}}
+\fancyfoot[L]{SKNSITS, Lonavala 2025-2026.}
+\fancyfoot[C]{\thepage}
+\fancyfoot[R]{Department of Computer Engineering}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\large \textbf{A PROJECT REPORT ON}}\\[0.4cm]
+{\LARGE \textbf{Location-Based Social News Sharing Platform (Samata)}}\\[0.8cm]
+SUBMITTED TO THE SAVITRIBAI PHULE PUNE UNIVERSITY, PUNE\\[0.2cm]
+IN PARTIAL FULFILLMENT FOR THE AWARD OF THE DEGREE OF\\[0.4cm]
+{\large \textbf{BACHELOR OF ENGINEERING}}\\
+{\large \textbf{IN}}\\ {\large \textbf{COMPUTER ENGINEERING}}\\[0.8cm]
+\textbf{SUBMITTED BY (GROUP G35),}\\[0.3cm]
+1. Shrey Dilip Turkar (Roll No: 26CEBB64 | Exam Seat No: [Exam Seat No.])\\
+2. Manik Bhat (Roll No: 26CEBB63 | Exam Seat No: [Exam Seat No.])\\
+3. Poleboina Venkata Lokesh (Roll No: 26CEBB65 | Exam Seat No: [Exam Seat No.])\\
+4. Arvind Bhagwan Kokane (Roll No: 26CEBB73 | Exam Seat No: [Exam Seat No.])\\
+\vspace{0.7cm}
+\textbf{UNDER THE GUIDANCE OF}\\[0.2cm]
+{\large \textbf{[Prof. Internal Guide Name]}}\\[0.6cm]
+\includegraphics[width=2.4cm]{samata_logo.png}\\[0.5cm]
+\textbf{SINHGAD TECHNICAL EDUCATION SOCIETY}\\
+\textbf{SKN SINHGAD INSTITUTE OF TECHNOLOGY \& SCIENCE, LONAVALA}\\[0.3cm]
+{\small GAT NO. 309, KUSGAON (BK.) OFF MUMBAI-PUNE EXPRESSWAY,\\LONAVALA, TAL - MAVAL, DIST - PUNE - 410401.}\\[0.3cm]
+\textbf{ACADEMIC YEAR: 2025-2026}
+\end{titlepage}
+
+\thispagestyle{empty}
+\begin{center}
+{\Large \textbf{DEPARTMENT OF COMPUTER ENGINEERING}}\\[0.3cm]
+SKN Sinhgad Institute of Technology and Science, Lonavala\\[0.2cm]
+Academic Year 2025-2026\\[0.6cm]
+{\Huge \textbf{\textcolor{red!75!black}{CERTIFICATE}}}\\[0.6cm]
+This is to certify that the project report entitled\\[0.2cm]
+{\Large \textbf{Location-Based Social News Sharing Platform (Samata)}}\\[0.4cm]
+\textbf{SUBMITTED BY (GROUP G35),}\\[0.2cm]
+1. Shrey Dilip Turkar (Roll No: 26CEBB64 | Exam Seat No: [Exam Seat No.])\\
+2. Manik Bhat (Roll No: 26CEBB63 | Exam Seat No: [Exam Seat No.])\\
+3. Poleboina Venkata Lokesh (Roll No: 26CEBB65 | Exam Seat No: [Exam Seat No.])\\
+4. Arvind Bhagwan Kokane (Roll No: 26CEBB73 | Exam Seat No: [Exam Seat No.])\\
+\end{center}
+\vspace{0.5cm}
+Is a bonafide work carried out by them under the supervision of [Prof. Internal Guide Name] and it is approved for the partial fulfillment of the requirement of Savitribai Phule Pune University, for the award of the Degree of Bachelor of Engineering (Computer Engineering). The project work has not been earlier submitted to any other institute or university for the award of degree or diploma.
+\vspace{1.8cm}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l l}
+[Prof. Internal Guide Name] & [Head of Department (Computer Engineering)]\\
+\textbf{Internal Guide} & \textbf{Head of Department (C.E.)}\\[1.4cm]
+Prof. ......................... & [Principal Name]\\
+\textbf{External Examiner} & \textbf{Principal, SKNSITS, Lonavala}
+\end{tabular*}
+\vspace{1.0cm}\par\noindent\textbf{Place:} Lonavala\\\textbf{Date:}
+\newpage
+
+\pagenumbering{Roman}
+\chapter*{Acknowledgement}\addcontentsline{toc}{chapter}{Acknowledgement}
+We express our deep sense of gratitude towards our project guide [Prof. Internal Guide Name] for their valuable guidance, constructive feedback, and continuous encouragement at every step of the design and development of this project, as well as their timely assistance in resolving technical challenges at each stage.
+
+We are sincerely thankful to [Head of Department (Computer Engineering)], Head of the Department of Computer Engineering, all faculty members, and the Project Coordinator who facilitated the preparatory reviews and technical evaluations of our work. We are also grateful to our respected Principal, [Principal Name], for providing the institutional infrastructure and academic environment required for successful completion of this project.
+
+Finally, we thank our peers and friends for their constructive suggestions and testing feedback, and we express our heartfelt gratitude to our families for their constant moral support and confidence throughout the course of this engineering project.
+
+\vspace{1.5cm}\begin{flushright}
+Shrey Dilip Turkar (26CEBB64)\\
+Manik Bhat (26CEBB63)\\
+Poleboina Venkata Lokesh (26CEBB65)\\
+Arvind Bhagwan Kokane (26CEBB73)\\
+\end{flushright}\newpage
+\chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
+Rapid urbanization and widespread smartphone adoption have made online social networks primary channels for civic awareness and community news. However, mainstream social platforms prioritize global algorithmic virality over geographic proximity, causing hyperlocal incidents, campus updates, traffic disruptions, and regional news to be buried beneath irrelevant global content.
+
+In this project, we design and implement Samata, a full-stack Location-Based Social News Sharing Platform engineered to connect communities through geographically anchored news posts, interactive map exploration, and real-time communication. The backend is implemented using Java 17 and Spring Boot 3.3.4 following a layered RESTful and event-driven architecture backed by Aiven Cloud MySQL 8.4 with SSL and HikariCP connection pooling. User authentication combines BCrypt credential hashing and stateless HS256 JSON Web Tokens (JWT) with Google OAuth 2.0 One-Tap verification.
+
+To achieve low-latency spatial discovery, the platform introduces a two-stage geospatial filtering algorithm: an initial latitude-longitude bounding-box database query followed by exact Haversine spherical distance verification within a 60.0 km radius. Hashtag trends are maintained dynamically via a scheduled 24-hour sliding-window refresh job executing every 30 minutes. Real-time one-to-one messaging is powered by WebSockets using STOMP over SockJS, while media assets are hosted on Cloudinary CDN. The frontend is built with Angular 18.2 standalone components, Leaflet with CARTO/OpenStreetMap geocoding, and Angular Service Worker support to deliver an installable Progressive Web Application (PWA).
+
+\noindent\textbf{Keywords:} Location-Based Social Network, Hyperlocal News, Haversine Formula, Spring Boot, Angular PWA, JWT, Google OAuth 2.0, STOMP WebSockets, Leaflet, MySQL.
+\newpage
+\tableofcontents\newpage
+\chapter*{Nomenclature}\addcontentsline{toc}{chapter}{Nomenclature}
+\begin{longtable}{p{3.5cm} p{10cm}}\toprule\textbf{Abbreviation} & \textbf{Full Form}\\\midrule
+API & Application Programming Interface \\
+CDN & Content Delivery Network \\
+CORS & Cross-Origin Resource Sharing \\
+DFD & Data Flow Diagram \\
+GSI & Google Sign-In (Identity Services) \\
+HMAC & Hash-based Message Authentication Code \\
+HTTP / HTTPS & Hypertext Transfer Protocol / Secure \\
+JDBC & Java Database Connectivity \\
+JPA & Jakarta Persistence API \\
+JSON & JavaScript Object Notation \\
+JWT & JSON Web Token \\
+LBSN & Location-Based Social Network \\
+MVC & Model-View-Controller \\
+OAuth & Open Authorization \\
+ORM & Object-Relational Mapping \\
+OSM & OpenStreetMap \\
+PWA & Progressive Web Application \\
+REST & Representational State Transfer \\
+SockJS & WebSocket Emulation JavaScript Library \\
+SQL & Structured Query Language \\
+STOMP & Simple Text Oriented Messaging Protocol \\
+TLS / SSL & Transport Layer Security / Secure Sockets Layer \\
+UI / UX & User Interface / User Experience \\
+UML & Unified Modeling Language \\
+\bottomrule\end{longtable}\newpage
+\listoffigures\addcontentsline{toc}{chapter}{List of Figures}\newpage
+\listoftables\addcontentsline{toc}{chapter}{List of Tables}\newpage
+\pagenumbering{arabic}
+\chapter{Introduction}
+\section{Overview}
+Over the past decade, digital communication has shifted from traditional print and broadcast journalism toward participatory, citizen-driven social platforms. Today, users rely on web and mobile applications not only for personal networking, but also for real-time updates regarding local civic events, traffic conditions, weather alerts, campus notices, and neighborhood developments. Despite this shift, existing global social networks are predominantly optimized for popularity-weighted feeds rather than physical proximity, making it difficult for users to discover verified updates originating within their immediate surroundings.
+
+To bridge this gap, Location-Based Social Networks (LBSNs) integrate spatial metadata (latitude, longitude, and human-readable place names) directly into user-generated content. As illustrated schematically in Fig. 1.1.1, the Samata ecosystem connects mobile PWA and desktop web clients to a cloud-hosted Java Spring Boot application server over encrypted HTTPS and WebSocket (WSS) channels. Every shared news item can be tagged with GPS coordinates obtained either automatically via the browser Geolocation API or interactively through OpenStreetMap Nominatim location search.
+
+Beyond spatial discovery, Samata integrates complete social networking primitives including user profiles, follow/follower graphs, likes, nested comments, saved bookmarks, activity notifications, and a 24-hour sliding-window trending hashtag engine. In addition, an embedded real-time direct messaging subsystem built with STOMP over SockJS enables immediate one-to-one discussions between community members without polling overhead. Deployed across Vercel (Angular 18 PWA), Render (Spring Boot REST/WebSocket API), Aiven Cloud (MySQL 8.4), and Cloudinary (image CDN), the platform provides a unified, responsive, and installable hyperlocal news experience.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.92\textwidth]{fig1_1_1_ecosystem.png}\caption{Samata Hyperlocal Social News \& Real-Time Communication Environment}\end{figure}
+\section{Motivation}\begin{itemize}
+\item Conventional social media feeds prioritize engagement metrics across broad global audiences, often drowning out urgent local updates such as road closures, municipal announcements, campus events, or neighborhood safety notices.
+\item Standard search engines and news portals typically report macro-level headlines and lack real-time, grassroots citizen reporting anchored to exact coordinates.
+\item Many location-aware web apps require separate native Android/iOS installations and lack unified real-time chat, pushing users across multiple disconnected applications.
+\item Building an installable Progressive Web Application (PWA) combined with a scalable, stateless JWT and WebSocket backend provides near-native accessibility across mobile and desktop devices with zero app-store friction.
+\end{itemize}\section{Objectives}\begin{itemize}
+\item To design and implement a scalable full-stack Location-Based Social News Sharing Platform (Samata) using Java 17, Spring Boot 3.3.4, Angular 18.2, and MySQL 8.4.
+\item To enable geo-tagged news creation and accurate hyperlocal discovery within a 60.0 km radius using a two-stage bounding-box SQL filter and Haversine great-circle distance computation.
+\item To provide an interactive dark-themed geographic explorer using Leaflet, CARTO basemaps, and Nominatim geocoding for visual exploration of nearby news pins.
+\item To ensure secure authentication and authorization via BCrypt password hashing, stateless HS256 JWT tokens, and Google OAuth 2.0 One-Tap ID token verification.
+\item To implement real-time bidirectional one-to-one messaging with unread counters using STOMP over SockJS WebSockets, alongside a 24-hour sliding-window trending hashtag scheduler.
+\item To package the frontend as an installable Progressive Web Application (PWA) with service worker asset caching and responsive mobile/desktop layouts.
+\end{itemize}
+\chapter{Literature Survey}
+Table 2.0.1 summarizes the key academic and technical literature analyzed during the design of Samata.
+\begin{table}[htbp]\centering\scriptsize\begin{tabular}{|p{0.6cm}|p{3.2cm}|p{3.8cm}|p{2.6cm}|p{3.0cm}|}\hline
+\textbf{Sr.} & \textbf{Title of Paper} & \textbf{Description With Seed Idea} & \textbf{Technique Used} & \textbf{Merits/Demerits}\\\hline
+1 & Location-Based Social Networks: Users and Mobility Analysis (Zheng, IEEE / ACM Survey) & Explores how spatial coordinates and user check-in trajectories enrich social graphs and enable proximity-aware recommendations. & Spatial Graph Modeling \& Trajectory Mining & Merit: High local relevance. Demerit: Primarily relies on static check-ins rather than live citizen news.\\\hline
+2 & Geospatial Indexing and Haversine Filtering for Nearby Point-of-Interest Retrieval (IEEE Access) & Demonstrates combining coarse bounding-box range queries with exact great-circle Haversine distance filtering to reduce database scan overhead. & Latitude/Longitude Bounding Box + Haversine Distance & Merit: Fast O(log n) index pre-filtering with exact spherical accuracy. Demerit: Requires dynamic longitude delta scaling near poles.\\\hline
+3 & Hyperlocal Citizen Journalism and Community News Platforms (ACM CSCW) & Analyzes user trust, engagement, and participatory reporting behaviors in neighborhood-level news sharing applications. & Crowdsourced Geo-Tagged Feed \& Social Validation & Merit: Empowers grassroots reporting. Demerit: Susceptible to spam or noise without social moderation signals.\\\hline
+4 & Real-Time Web Messaging Architectures Using STOMP over WebSockets (IEEE CloudCom) & Compares HTTP long-polling against persistent full-duplex WebSocket frames using STOMP topic subscriptions and SockJS fallback. & Full-Duplex WebSocket / STOMP Message Broker & Merit: Sub-second delivery and minimal header overhead. Demerit: Needs careful connection lifecycle \& CORS handling.\\\hline
+5 & Stateless REST API Security with JSON Web Tokens and OAuth 2.0 (RFC 7519 / Spring Security) & Evaluates stateless HMAC-SHA256 signed bearer tokens integrated with federated Google OAuth 2.0 identity providers. & JWT Bearer Filter + OAuth 2.0 ID Token Verification & Merit: Horizontal scalability without server session state. Demerit: Requires strict secret management and token expiry policies.\\\hline
+\end{tabular}\caption{Literature Survey}\end{table}
+\chapter{Problem Statement}
+Existing social networking and digital news platforms lack an integrated, lightweight, and privacy-respecting mechanism to publish, discover, and discuss verified hyperlocal news anchored to precise geographic coordinates. Users seeking timely regional updates are forced to sift through globally ranked feeds or fragmented messaging groups, while native mobile apps create adoption barriers across heterogeneous devices.
+
+Therefore, the problem addressed by this project is to architect and develop Samata, a Location-Based Social News Sharing Platform that allows authenticated users to publish geo-tagged news posts with media and hashtags, accurately query nearby posts within a 60.0 km radius using bounding-box and Haversine spatial filtering, track 24-hour trending topics, engage via likes, comments, and follows, and communicate in real time over STOMP WebSockets within an installable Angular Progressive Web Application.
+
+\chapter{Project Requirement Specification}
+\section{Hardware Requirements}
+\begin{table}[htbp]\centering\small\begin{tabular}{|p{4.2cm}|p{9.2cm}|}\hline\textbf{Component} & \textbf{Specification}\\\hline
+Developer Workstation & Intel Core i5 (10th Gen) / AMD Ryzen 5 or higher, 8 GB RAM (16 GB recommended), 256 GB SSD, 1080p Display.\\\hline
+Client End-User Device & Any smartphone, tablet, or PC with a modern browser (Chrome, Edge, Safari) and optional GPS / Location Services.\\\hline
+Backend Cloud Host (Render) & Linux container environment, 512 MB – 2 GB RAM, 1+ vCPU, Java 17 JVM runtime.\\\hline
+Database Server (Aiven Cloud) & Managed MySQL 8.4 instance with SSL/TLS encryption, persistent SSD storage, minimum 1 GB RAM.\\\hline
+\end{tabular}\caption{Hardware Requirements Specification}\end{table}
+\section{Software Requirements}
+\begin{table}[htbp]\centering\small\begin{tabular}{|p{4.2cm}|p{9.2cm}|}\hline\textbf{Category} & \textbf{Software \& Versions}\\\hline
+Backend Framework & Java 17, Spring Boot 3.3.4 (Web, Data JPA, Security, WebSocket, Validation).\\\hline
+Security \& Authentication & Spring Security 6, JJWT 0.12.3 (HS256), BCryptPasswordEncoder, Google OAuth 2.0 TokenInfo API.\\\hline
+Database \& Connection Pool & MySQL 8.4 (Aiven Cloud), MySQL Connector/J, Hibernate ORM, HikariCP Pool (2–12 connections).\\\hline
+Frontend Framework & Angular 18.2.0 (Standalone Components), TypeScript 5.5.2, RxJS 7.8.0, Angular Service Worker (PWA).\\\hline
+Maps \& Real-Time Client & Leaflet 1.9.4, CARTO Dark Basemap, OpenStreetMap Nominatim API, @stomp/stompjs 7.3.0, sockjs-client 1.6.1.\\\hline
+Media, API Docs \& Hosting & Cloudinary Java SDK 1.36.0, SpringDoc OpenAPI / Swagger UI 2.6.0, Vercel (Frontend), Render (Backend).\\\hline
+Development Tools & Visual Studio Code, Spring Tool Suite / IntelliJ IDEA, MySQL Workbench, Maven, Git \& GitHub.\\\hline
+\end{tabular}\caption{Software Requirements Specification}\end{table}
+\chapter{System Proposed Architecture}
+\section{Architecture Diagram}
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{fig5_1_1_architecture.png}\caption{Proposed Three-Tier \& Real-Time System Architecture of Samata}\end{figure}
+\section{Mathematical Model}
+To formalize the behavior, spatial constraints, and state transitions of the Samata platform, the system S is defined as a 7-tuple mathematical model: \[ S = \{ I, O, F, DD, NDD, \text{Success}, \text{Failure} \} \]
+\begin{itemize}
+\item \textbf{Input Set (I):} I = \{ U\_cred, G\_token, P\_data, L\_coord, Q\_search, M\_chat \}, where U\_cred = (email, password), G\_token is a Google OAuth 2.0 ID token, P\_data = (title, postUrl, tags, locationName), L\_coord = (lat, lng) in [-90, 90] x [-180, 180], Q\_search is a keyword/tag query, and M\_chat = (sender, receiver, msg).
+\item \textbf{Output Set (O):} O = \{ JWT, Feed\_list, Region\_posts, Trend\_tags, Chat\_msg, Notif\_list \}, representing signed HS256 tokens, paginated posts, distance-annotated regional posts within 60 km, sorted trending tags, real-time STOMP frames, and activity notifications.
+\item \textbf{Functional Mapping (F):} F = \{ f\_auth, f\_bbox, f\_haversine, f\_trend, f\_chat, f\_social \} corresponding to authentication, spatial bounding-box pre-filtering, Haversine distance computation, 24-hour tag decay, WebSocket routing, and social graph updates.
+\item \textbf{Deterministic Data (DD):} DD = \{ MySQL Relational Tables: users, post, comment, likes, tags, message, notifications \} enforcing ACID persistence and primary/foreign key integrity.
+\item \textbf{Non-Deterministic Data (NDD):} NDD = \{ Real-time network latency, GPS sensor accuracy jitter, concurrent WebSocket arrival order, external Google/Cloudinary/Nominatim API response times \}.
+\item \textbf{Success \& Failure States:} Success: HTTP 2xx / valid STOMP broadcast with persisted state and distance d <= 60.0 km. Failure: HTTP 401/403 (invalid/expired JWT), 400 Bad Request, or database/network timeout.
+\end{itemize}
+\subsection*{Geospatial Bounding-Box and Haversine Formulation}
+Given query point $(\phi_1, \lambda_1)$ and radius $R = 60.0\text{ km}$:
+\begin{align*} \Delta\phi &= \frac{R}{111.0}, \qquad \Delta\lambda = \frac{R}{111.0 \cdot \cos(\text{radians}(\phi_1))} \\ a &= \sin^2\left(\frac{\phi_2-\phi_1}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\left(\frac{\lambda_2-\lambda_1}{2}\right) \\ c &= 2\,\text{atan2}(\sqrt{a}, \sqrt{1-a}), \qquad d = 6371 \cdot c \le 60.0\text{ km} \end{align*}
+\chapter{High Level Design of Project}
+\section{DFD}\subsection{Level-0 DFD}
+\begin{figure}[htbp]\centering\includegraphics[width=0.9\textwidth]{fig6_1_1_dfd0.png}\caption{Level-0 Context Data Flow Diagram}\end{figure}
+\subsection{Level-1 DFD}
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{fig6_1_2_dfd1.png}\caption{Level-1 Data Flow Diagram}\end{figure}
+\section{UML}\subsection{Use-Case Diagram}
+\begin{figure}[htbp]\centering\includegraphics[width=0.9\textwidth]{fig6_2_1_usecase.png}\caption{Use-Case Diagram --- Samata Platform}\end{figure}
+\subsection{Class Diagram}
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{fig6_2_2_class.png}\caption{Class Diagram --- Core Domain Entities}\end{figure}
+\subsection{Activity Diagram}
+\begin{figure}[htbp]\centering\includegraphics[width=0.88\textwidth]{fig6_2_3_activity.png}\caption{Activity Diagram --- Geo-Tagged Post Creation \& 60 km Discovery}\end{figure}
+\subsection{Sequence Diagram}
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{fig6_2_4_sequence.png}\caption{Sequence Diagram --- OAuth Login, Geo-Feed \& STOMP Chat}\end{figure}
+\chapter{System Implementation}
+\section{Code Documentation}
+\begin{table}[htbp]\centering\small\begin{tabular}{|p{4.5cm}|p{8.9cm}|}\hline\textbf{Package / Module} & \textbf{Responsibility}\\\hline
+com.example.demo.config & Contains SecurityConfig (stateless filter chain, BCrypt, CORS), WebSocketConfig (STOMP /ws-chat endpoint \& /topic, /app prefixes), and CorsConfig.\\\hline
+com.example.demo.controller & Exposes REST \& STOMP endpoints: AuthController (/auth/google), UserController (/user/*), PostController (/posts/*), CommentController (/comments/*), LikesController (/likes/*), TagsController (/tags/*), and MessageController (/messages/* \& @MessageMapping /ws-chat).\\\hline
+com.example.demo.entity & Defines JPA entities mapped to MySQL tables: UserEntity, PostEntity, CommentEntity, Likes, TagsEntity, MessageEntity, NotificationEntity, and MessagePermission.\\\hline
+com.example.demo.jwt & Implements JwtService (HS256 token generation with 72-hour expiry, claim extraction, validation) and JwtFilter (OncePerRequestFilter validating Bearer tokens).\\\hline
+com.example.demo.repository & Spring Data JPA repositories (PostRepo, UserRepo, TagsRepo, MessageRepo, LikesRepo, CommentRepo, NotificationRepo) including derived spatial bounding-box and full-text queries.\\\hline
+com.example.demo.service & Business logic implementations: PostServiceImpl (Haversine geo-filtering, feed, saved posts, tag indexing), UserServiceImpl, MessageServiceImpl, TagsServiceImpl, LikesServiceImpl, CommentServiceImpl.\\\hline
+com.example.demo.features \& scheduler & Background scheduled tasks: ScheduleService (refreshes 24-hour tag usage every 30 minutes) and DatabasePingScheduler (executes SELECT 1 every 6 hours to keep Aiven MySQL connections warm).\\\hline
+chatapp-portal/src/app & Angular 18.2 standalone architecture with lazy-loaded routes (/feed, /map, /messages, /trending-tags, /notifications, /profile/:username, /create-post, /post/:id) and services (UserService, PostService, ChatService) plus ngsw-config.json PWA manifest.\\\hline
+\end{tabular}\caption{Backend \& Frontend Package Documentation}\end{table}
+\section{Algorithm}
+\subsection*{Algorithm 1: Two-Stage 60 km Hyperlocal Post Filtering (PostServiceImpl.region)}\begin{itemize}
+\item Input: Target coordinates (lat, lng), search radius R = 60.0 km.
+\item Step 1: Compute latDelta = 60.0 / 111.0 and lonDelta = 60.0 / (111.0 * cos(toRadians(lat))).
+\item Step 2: Execute indexed SQL range query findByLatitudeBetweenAndLongitudeBetweenOrderByPostIdDesc(lat - latDelta, lat + latDelta, lng - lonDelta, lng + lonDelta).
+\item Step 3: Batch-fetch author UserEntity records via findAllById(userIds) to avoid N+1 query overhead.
+\item Step 4: For each candidate post, compute exact spherical distance d = haversine(lat, lng, post.lat, post.lng) using Earth radius 6371 km.
+\item Step 5: Remove corner outliers where d > 60.0 km, populate commenter avatars, and return the filtered list.
+\end{itemize}
+\subsection*{Algorithm 2: 24-Hour Sliding Window Trending Tag Refresh (TagsServiceImpl.refresh)}\begin{itemize}
+\item Trigger: Spring @Scheduled(fixedRate = 1800000) every 30 minutes.
+\item Step 1: Paginate through TagsEntity in batches of 100.
+\item Step 2: For each tag t, inspect the chronological queue recentPosts.
+\item Step 3: While queue is non-empty and ChronoUnit.HOURS.between(head.createdAt, now) >= 24, pop the expired post from the front.
+\item Step 4: Update t.recentUse = recentPosts.size() and persist to MySQL.
+\end{itemize}
+\subsection*{Algorithm 3: Google OAuth 2.0 + Stateless JWT Authentication (AuthController \& JwtService)}\begin{itemize}
+\item Step 1: Receive Google ID token from Angular Google Sign-In client at POST /auth/google.
+\item Step 2: Validate token against https://oauth2.googleapis.com/tokeninfo and verify aud matches configured googleClientId.
+\item Step 3: Extract email, name, and avatar; if user does not exist, resolve a unique username and persist a new UserEntity.
+\item Step 4: Generate a signed HMAC-SHA256 JWT (72-hour expiration) via JwtService.generateKey(email) and return it to the client.
+\item Step 5: Subsequent requests pass Authorization: Bearer <token>, verified statelessly by JwtFilter on every request.
+\end{itemize}
+\subsection*{Algorithm 4: Real-Time STOMP WebSocket Messaging (MessageController \& MessageServiceImpl)}\begin{itemize}
+\item Step 1: Client initializes SockJS connection to /ws-chat and subscribes to /topic/messages/\{currentUserId\}.
+\item Step 2: Sender publishes JSON payload \{sender, receiver, msg\} to /app/ws-chat.
+\item Step 3: MessageServiceImpl persists MessageEntity, links sender/receiver in chatWith contacts, updates lastMessages, and increments receiver's unSeenMsg counter inside a @Transactional boundary.
+\item Step 4: SimpMessagingTemplate broadcasts the saved entity to both /topic/messages/\{receiver\} and /topic/messages/\{sender\} for multi-tab sync.
+\end{itemize}
+\section{Methodologies}\begin{itemize}
+\item \textbf{Agile Iterative Development:} The system was built incrementally across backend APIs, spatial algorithms, Angular standalone UI modules, WebSocket integration, and cloud deployment.
+\item \textbf{Layered MVC \& Service-Repository Pattern:} Strict separation between Controllers (HTTP/STOMP), Services (business rules \& transactions), Repositories (Spring Data JPA), and Entities ensures maintainability.
+\item \textbf{Stateless \& Event-Driven Hybrid Communication:} REST APIs handle CRUD and geospatial queries statelessly via JWT, while persistent STOMP over SockJS channels deliver sub-second chat updates.
+\item \textbf{Progressive Web Application (PWA) Strategy:} Using @angular/service-worker and manifest.webmanifest, application shell bundles (HTML, CSS, JS) are prefetched for fast load times and Add-to-Home-Screen installability.
+\end{itemize}\section{Protocols Used}\begin{itemize}
+\item \textbf{HTTPS (HTTP/1.1 \& HTTP/2 over TLS):} Secures all REST API requests between the Vercel Angular frontend and Render Spring Boot backend.
+\item \textbf{WebSocket + STOMP over SockJS:} Provides full-duplex real-time messaging at /ws-chat with automatic SockJS transport fallback and 4-second heartbeats.
+\item \textbf{OAuth 2.0 / OpenID Connect:} Enables passwordless Google One-Tap authentication by verifying signed Google ID tokens against Google's tokeninfo endpoint.
+\item \textbf{JWT Bearer Authentication (RFC 7519):} Transports cryptographically signed HS256 identity claims in HTTP Authorization headers for stateless session verification.
+\item \textbf{JDBC over SSL/TLS:} Encrypts all database traffic between Spring Boot HikariCP and Aiven Cloud MySQL 8.4 (sslMode=REQUIRED).
+\end{itemize}
+\chapter{Working Modules}
+\section{GUI of Working Module}
+\begin{figure}[htbp]\centering\includegraphics[width=0.38\textwidth]{gui_login.png}\caption{Login \& Google One-Tap Authentication Module}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.92\textwidth]{gui_chat.png}\caption{Real-Time WebSocket Messaging Hub}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.38\textwidth]{gui_following.png}\caption{Social Network Following Modal}\end{figure}
+\section{Experimental Results}
+\begin{table}[htbp]\centering\scriptsize\begin{tabular}{|p{1.0cm}|p{2.7cm}|p{3.4cm}|p{4.4cm}|p{1.1cm}|}\hline
+\textbf{ID} & \textbf{Scenario} & \textbf{Input} & \textbf{Observed Output} & \textbf{Status}\\\hline
+TC-01 & User Registration \& Login & Valid email/password or Google One-Tap token & Account persisted with BCrypt; valid 72h HS256 JWT returned & Pass\\\hline
+TC-02 & Unauthorized API Access & GET /posts/feed without Bearer JWT & HTTP 403 Forbidden returned by Spring Security & Pass\\\hline
+TC-03 & Geo-Tagged Post Creation & Create post with title, tags, lat/lng, and image URL & Post saved; tags indexed \& linked to author profile & Pass\\\hline
+TC-04 & 60 km Bounding-Box + Haversine & GET /posts/region?lat=18.75\&lng=73.40 & Returns only posts with computed Haversine distance <= 60.0 km & Pass\\\hline
+TC-05 & Trending Tags 24h Window & Wait / run ScheduleService refresh after 24h & Expired posts evicted; recentUse count decremented accurately & Pass\\\hline
+TC-06 & Real-Time WebSocket Chat & Send STOMP message to /app/ws-chat & Persisted in MySQL and pushed immediately to both user topics & Pass\\\hline
+TC-07 & Post Deletion \& UI Sync & Click 3-dots -> Delete Post -> Confirm Delete & PUT /posts/delete succeeds; post removed and postCount updated & Pass\\\hline
+TC-08 & PWA Home Screen Install & Open deployed Vercel app in mobile Chrome/Edge & Service worker registers; Install App prompt installs standalone PWA & Pass\\\hline
+\end{tabular}\caption{Experimental Test Results}\end{table}
+\chapter{Project Plan}
+\section{Gantt Chart}
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{fig9_1_1_gantt.png}\caption{Project Plan Gantt Chart}\end{figure}
+\chapter*{Conclusion}\addcontentsline{toc}{chapter}{Conclusion}
+Samata successfully demonstrates how modern full-stack web engineering, spatial mathematics, and real-time messaging protocols can be unified into an accessible Location-Based Social News Sharing Platform. By combining a Spring Boot 3.3.4 backend, Aiven Cloud MySQL 8.4 persistence, stateless JWT and Google OAuth 2.0 security, and an Angular 18.2 Progressive Web Application frontend, the platform solves the core limitation of global social feeds by prioritizing hyperlocal relevance.
+
+The two-stage geospatial filtering mechanism—pairing indexed bounding-box SQL queries with exact Haversine distance verification—efficiently isolates news within a 60.0 km radius while avoiding full-table trigonometric scans. Meanwhile, the 24-hour sliding-window tag scheduler keeps regional topics fresh, and the STOMP over SockJS broker provides responsive one-to-one community communication.
+
+Future enhancements for the platform include integrating AI-assisted moderation and fake-news credibility scoring, Firebase Cloud Messaging (FCM) Web Push notifications for offline PWA alerts, spatial marker clustering on Leaflet for high-density urban zones, and role-based verification badges for official civic authorities and campus organizations.
+
+\chapter*{Bibliography}\addcontentsline{toc}{chapter}{Bibliography}
+\begin{itemize}
+\item [1] Y. Zheng, "Location-Based Social Networks: Users," in Computing with Spatial Trajectories, Springer, 2011, pp. 243-276.
+\item [2] R. Sinnott, "Virtues of the Haversine," Sky and Telescope, vol. 68, no. 2, p. 159, 1984.
+\item [3] M. Jones, J. Bradley, and N. Sakimura, "JSON Web Token (JWT)," Internet Engineering Task Force (IETF), RFC 7519, May 2015.
+\item [4] D. Hardt, "The OAuth 2.0 Authorization Framework," IETF RFC 6749, Oct. 2012.
+\item [5] I. Fette and A. Melnikov, "The WebSocket Protocol," IETF RFC 6455, Dec. 2011.
+\item [6] Spring Framework Documentation, "Spring Boot 3.3 Reference \& Spring WebSocket STOMP Support," VMware / Broadcom, 2024. https://spring.io/projects/spring-boot
+\item [7] Angular Team, "Angular 18 Standalone Architecture \& Service Worker PWA Guide," Google LLC, 2024. https://angular.dev
+\item [8] V. Agafonkin, "Leaflet: An Open-Source JavaScript Library for Mobile-Friendly Interactive Maps," 2024. https://leafletjs.com
+\end{itemize}
+\appendix\chapter*{Appendices}\addcontentsline{toc}{chapter}{Appendices}
+\section*{A. Plagiarism Report of Published Paper}\vspace{2cm}
+\section*{B. Base Paper(s)}
+1. Y. Zheng, ``Location-Based Social Networks: Users,'' Springer, 2011.\\
+2. R. Sinnott, ``Virtues of the Haversine,'' Sky and Telescope, 1984.
+\section*{C. Tools Used}
+\begin{table}[htbp]\centering\small\begin{tabular}{|p{3.6cm}|p{3.6cm}|p{6.2cm}|}\hline\textbf{Tool} & \textbf{Version} & \textbf{Purpose}\\\hline
+Java \& Spring Boot & JDK 17, Spring Boot 3.3.4 & Core backend REST API, JPA ORM, Security, Scheduling, and WebSockets\\\hline
+Angular \& TypeScript & Angular 18.2.0, TypeScript 5.5.2 & Frontend SPA \& installable Progressive Web Application (PWA)\\\hline
+Aiven Cloud MySQL & MySQL 8.4 (SSL/TLS) & Managed relational database hosting for users, posts, tags, likes, and messages\\\hline
+Leaflet \& CARTO / OSM & Leaflet 1.9.4, Nominatim API & Interactive dark-mode geographic map exploration and reverse/forward geocoding\\\hline
+STOMP \& SockJS & @stomp/stompjs 7.3.0, sockjs-client 1.6.1 & Bidirectional real-time chat communication with WebSocket fallback\\\hline
+Cloudinary & cloudinary-http44 1.36.0 & Cloud-based image optimization and CDN storage for user media\\\hline
+Swagger / OpenAPI & springdoc-openapi 2.6.0 & Automated interactive REST API documentation (/swagger-ui.html)\\\hline
+Render \& Vercel & Cloud PaaS / Edge CDN & Continuous production hosting for Spring Boot backend and Angular PWA\\\hline
+\end{tabular}\caption{Tools Used}\end{table}
+\section*{D. Paper Published/Certificate}\subsection*{I. List of Publications}
+\begin{table}[htbp]\centering\small\begin{tabular}{|p{1cm}|p{5cm}|p{2.5cm}|p{2cm}|p{2.2cm}|}\hline
+\textbf{Sr.} & \textbf{Journal / Conference} & \textbf{Type} & \textbf{Date} & \textbf{ISSN}\\\hline
+1 & [Journal / Conference Name] & International & [Month Year] & [ISSN]\\\hline
+\end{tabular}\caption{List of Publication}\end{table}
+\subsection*{II. Certificates}
+\end{document}

@@ -97,7 +97,7 @@
               <span class="username">{{ post.userName || 'Anonymous' }}</span>
               <span class="post-handle">{{ '@' + (post.userName || 'anonymous').toLowerCase() }}</span>
             </div>
-            <span class="dist-badge" *ngIf="post.distance">
+            <span class="dist-badge" *ngIf="post.distance !== undefined && post.distance !== null">
               <lucide-icon [img]="NavigationIcon" size="10"></lucide-icon>
               {{ post.distance.toFixed(1) }}km
             </span>

@@ -21,6 +21,7 @@ export class ExplorerComponent implements AfterViewInit, OnDestroy {
   private explorerPin!: L.Marker;
   private markerGroup = L.layerGroup();
   private markers: any[] = [];
+  private tileFallbackApplied = false;
 
   @ViewChild('postListRef') postListRef!: ElementRef;
   
@@ -68,9 +69,26 @@ export class ExplorerComponent implements AfterViewInit, OnDestroy {
       zoomControl: false
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+    const cartoLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      maxZoom: 19
     }).addTo(this.map);
+
+    cartoLayer.on('tileerror', () => {
+      if (this.tileFallbackApplied || !this.map) return;
+      this.tileFallbackApplied = true;
+      this.map.removeLayer(cartoLayer);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
+        className: 'osm-dark-tiles'
+      }).addTo(this.map);
+    });
+
+    // Ensure Leaflet recalculates dimensions after Angular route transition
+    setTimeout(() => {
+      this.map?.invalidateSize();
+    }, 150);
 
     L.control.zoom({ position: 'bottomright' }).addTo(this.map);
 
@@ -101,7 +119,8 @@ export class ExplorerComponent implements AfterViewInit, OnDestroy {
       this.fetchPosts();
     });
 
-    // Automatically try to locate user on init
+    // Load default region posts immediately, then refine via browser geolocation
+    this.fetchPosts();
     this.locateMe();
   }
 
@@ -178,7 +197,8 @@ export class ExplorerComponent implements AfterViewInit, OnDestroy {
     const postsToDisplay = this.posts.slice(index, index + 5);
 
     postsToDisplay.forEach(post => {
-      if (post.latitude && post.longitude) {
+      const hasCoords = post.latitude != null && post.longitude != null && !(post.latitude === 0 && post.longitude === 0);
+      if (hasCoords) {
         const m = L.circleMarker([post.latitude, post.longitude], {
           radius: 10,
           fillColor: '#6366f1',
@@ -188,11 +208,13 @@ export class ExplorerComponent implements AfterViewInit, OnDestroy {
           fillOpacity: 0.9,
           className: 'map-post-marker'
         });
-        
+
+        const safeUser = this.escapeHtml(post.userName || 'Anonymous');
+        const safeTitle = this.escapeHtml(post.title || '');
         m.bindPopup(`
           <div class="map-popup-content">
-            <b style="color: #818cf8;">@${post.userName || 'Anonymous'}</b>
-            <p style="margin: 4px 0 0; font-size: 13px;">${post.title}</p>
+            <b style="color: #818cf8;">@${safeUser}</b>
+            <p style="margin: 4px 0 0; font-size: 13px;">${safeTitle}</p>
           </div>
         `, {
           closeButton: false,
@@ -205,6 +227,15 @@ export class ExplorerComponent implements AfterViewInit, OnDestroy {
     });
   }
 
+  private escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   private resetAndFetch(): void {
     if (this.postListRef) {
       this.postListRef.nativeElement.scrollTop = 0;
@@ -213,11 +244,13 @@ export class ExplorerComponent implements AfterViewInit, OnDestroy {
   }
 
   searchCity(): void {
-    if (!this.searchQuery) return;
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(this.searchQuery)}&countrycodes=in&limit=1`;
+    const q = this.searchQuery.trim();
+    if (!q) return;
+    this.recommendations = [];
+    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1`;
     this.http.get<any[]>(url).subscribe({
       next: (data) => {
-        if (data.length > 0) {
+        if (data && data.length > 0) {
           this.lat = parseFloat(data[0].lat);
           this.lng = parseFloat(data[0].lon);
           this.map.setView([this.lat, this.lng], 13);
@@ -227,7 +260,10 @@ export class ExplorerComponent implements AfterViewInit, OnDestroy {
           alert("Location not found. Please be more specific.");
         }
       },
-      error: (err) => console.error("Search failed", err)
+      error: (err) => {
+        console.error("Search failed", err);
+        alert("Location search is currently unavailable. Try dragging the pin on the map.");
+      }
     });
   }
 
@@ -237,15 +273,16 @@ export class ExplorerComponent implements AfterViewInit, OnDestroy {
       navigator.geolocation.getCurrentPosition((pos) => {
         this.lat = pos.coords.latitude;
         this.lng = pos.coords.longitude;
-        this.map.setView([this.lat, this.lng], 13);
-        this.explorerPin.setLatLng([this.lat, this.lng]);
+        this.map?.setView([this.lat, this.lng], 13);
+        this.explorerPin?.setLatLng([this.lat, this.lng]);
         this.locating = false;
         this.resetAndFetch();
       }, () => {
         this.locating = false;
-        // Fallback to default posts if location access is denied or fails
         this.fetchPosts();
-      }, { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 });
+      }, { enableHighAccuracy: true, timeout: 5000, maximumAge: 60000 });
+    } else {
+      this.fetchPosts();
     }
   }
 
@@ -254,13 +291,20 @@ export class ExplorerComponent implements AfterViewInit, OnDestroy {
   }
 
   private fetchRecommendations(query: string): void {
-    if (query.length < 3) {
+    const q = (query || '').trim();
+    if (q.length < 3) {
       this.recommendations = [];
       return;
     }
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=in&limit=5`;
-    this.http.get<any[]>(url).subscribe(data => {
-      this.recommendations = data;
+    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=5`;
+    this.http.get<any[]>(url).subscribe({
+      next: (data) => {
+        this.recommendations = data || [];
+      },
+      error: (err) => {
+        console.error('Autocomplete failed', err);
+        this.recommendations = [];
+      }
     });
   }
 

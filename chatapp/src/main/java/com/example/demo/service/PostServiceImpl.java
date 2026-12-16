@@ -97,13 +97,17 @@ public class PostServiceImpl implements PostService {
 		List<PostEntity> posts = postRepo.findByCreatedAtAfterOrderByLikeCountDesc(tenDaysAgo, topFifteen);
 
 		Set<Integer> userIds = new HashSet<>();
-		for (PostEntity pe : posts)
-			userIds.add(pe.getUser());
-		Set<UserEntity> users = new HashSet<>();
-		users.addAll(userRepo.findAllById(userIds));
+		for (PostEntity pe : posts) {
+			if (pe.getUser() != null) {
+				userIds.add(pe.getUser());
+			}
+		}
 		Map<Integer, UserEntity> map = new HashMap<>();
-		for (UserEntity u : users)
-			map.put(u.getUserId(), u);
+		if (!userIds.isEmpty()) {
+			for (UserEntity u : userRepo.findAllById(userIds)) {
+				map.put(u.getUserId(), u);
+			}
+		}
 
 		posts.forEach(p -> {
 			UserEntity author = map.get(p.getUser());
@@ -137,13 +141,17 @@ public class PostServiceImpl implements PostService {
 				longi - lonDelta, longi + lonDelta);
 
 		Set<Integer> userIds = new HashSet<>();
-		for (PostEntity pe : posts)
-			userIds.add(pe.getUser());
-		Set<UserEntity> users = new HashSet<>();
-		users.addAll(userRepo.findAllById(userIds));
+		for (PostEntity pe : posts) {
+			if (pe.getUser() != null) {
+				userIds.add(pe.getUser());
+			}
+		}
 		Map<Integer, UserEntity> map = new HashMap<>();
-		for (UserEntity u : users)
-			map.put(u.getUserId(), u);
+		if (!userIds.isEmpty()) {
+			for (UserEntity u : userRepo.findAllById(userIds)) {
+				map.put(u.getUserId(), u);
+			}
+		}
 		posts.forEach(post -> {
 			double dist = haversine(lati, longi, post.getLatitude(), post.getLongitude());
 			post.setDistance(dist);

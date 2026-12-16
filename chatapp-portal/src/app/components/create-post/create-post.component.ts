@@ -21,6 +21,8 @@ export class CreatePostComponent {
   title: string = '';
   tagsString: string = '';
   locationName: string = '';
+  latitude?: number;
+  longitude?: number;
   recommendations: any[] = [];
   tagRecommendations: any[] = [];
   isSubmitting = false;
@@ -51,6 +53,8 @@ export class CreatePostComponent {
   }
 
   onLocationInput() {
+    this.latitude = undefined;
+    this.longitude = undefined;
     this.locationSubject.next(this.locationName);
   }
 
@@ -125,6 +129,8 @@ export class CreatePostComponent {
 
   selectRecommendation(loc: any) {
     this.locationName = loc.display_name;
+    this.latitude = loc.lat ? parseFloat(loc.lat) : undefined;
+    this.longitude = loc.lon ? parseFloat(loc.lon) : undefined;
     this.showRecommendations = false;
     this.recommendations = [];
   }
@@ -136,6 +142,20 @@ export class CreatePostComponent {
     }
 
     this.isSubmitting = true;
+
+    // If user typed a location manually without selecting a suggestion or GPS, try resolving coordinates
+    if (this.locationName.trim() && (this.latitude === undefined || this.longitude === undefined)) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(this.locationName.trim())}&limit=1`);
+        const matches = await res.json();
+        if (matches && matches.length > 0) {
+          this.latitude = parseFloat(matches[0].lat);
+          this.longitude = parseFloat(matches[0].lon);
+        }
+      } catch (err) {
+        console.warn('Could not geocode manual locationName', err);
+      }
+    }
     
     // Parse tags (comma separated)
     const tagsArray = this.tagsString
@@ -150,7 +170,9 @@ export class CreatePostComponent {
       title: this.title,
       tags: tagsArray,
       user: userId, // Send dummy or real userId, backend sets it anyway from Principal
-      locationName: this.locationName
+      locationName: this.locationName,
+      latitude: this.latitude,
+      longitude: this.longitude
     };
 
     this.postService.createPost(newPost).subscribe({
@@ -173,6 +195,8 @@ export class CreatePostComponent {
         async (position) => {
           const lat = position.coords.latitude;
           const lon = position.coords.longitude;
+          this.latitude = lat;
+          this.longitude = lon;
           try {
             const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
             const data = await response.json();

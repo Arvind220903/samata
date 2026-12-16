@@ -321,6 +321,10 @@ export class ProfileComponent implements OnInit {
       next: () => {
         this.posts = this.posts.filter(p => p.postId !== post.postId);
         this.commentedPosts = this.commentedPosts.filter(p => p.postId !== post.postId);
+        if (this.profileUser && this.profileUser.postCount) {
+          this.profileUser.postCount--;
+        }
+        post.showMenu = false;
       },
       error: () => alert('Failed to delete post')
     });

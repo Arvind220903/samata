@@ -291,7 +291,7 @@
               </button>
               <div class="dropdown-menu" *ngIf="post.showMenu" style="position: absolute; right: 0; top: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
                 <button class="delete-post-btn" [class.confirming]="post.confirmDelete"
-                  (click)="deletePost(post); post.showMenu = false" title="Delete Post" style="width: 100%; text-align: left; padding: 8px 16px; border: none; background: transparent; cursor: pointer; color: #ef4444; font-weight: 500;">
+                  (click)="deletePost(post); $event.stopPropagation();" title="Delete Post" style="width: 100%; text-align: left; padding: 8px 16px; border: none; background: transparent; cursor: pointer; color: #ef4444; font-weight: 500;">
                   {{ post.confirmDelete ? 'Confirm Delete?' : 'Delete Post' }}
                 </button>
               </div>
@@ -377,7 +377,7 @@
               </button>
               <div class="dropdown-menu" *ngIf="post.showMenu" style="position: absolute; right: 0; top: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
                 <button class="delete-post-btn" [class.confirming]="post.confirmDelete"
-                  (click)="deletePost(post); post.showMenu = false" title="Delete Post" style="width: 100%; text-align: left; padding: 8px 16px; border: none; background: transparent; cursor: pointer; color: #ef4444; font-weight: 500;">
+                  (click)="deletePost(post); $event.stopPropagation();" title="Delete Post" style="width: 100%; text-align: left; padding: 8px 16px; border: none; background: transparent; cursor: pointer; color: #ef4444; font-weight: 500;">
                   {{ post.confirmDelete ? 'Confirm Delete?' : 'Delete Post' }}
                 </button>
               </div>
