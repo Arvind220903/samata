@@ -69,17 +69,18 @@ export class ExplorerComponent implements AfterViewInit, OnDestroy {
       zoomControl: false
     });
 
-    const cartoLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-      maxZoom: 19
+    const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+      className: 'osm-dark-tiles'
     }).addTo(this.map);
 
-    cartoLayer.on('tileerror', () => {
+    osmLayer.on('tileerror', () => {
       if (this.tileFallbackApplied || !this.map) return;
       this.tileFallbackApplied = true;
-      this.map.removeLayer(cartoLayer);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
+      this.map.removeLayer(osmLayer);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
         maxZoom: 19,
         className: 'osm-dark-tiles'
       }).addTo(this.map);
@@ -90,7 +91,7 @@ export class ExplorerComponent implements AfterViewInit, OnDestroy {
       this.map?.invalidateSize();
     }, 150);
 
-    L.control.zoom({ position: 'bottomright' }).addTo(this.map);
+    L.control.zoom({ position: 'topright' }).addTo(this.map);
 
     this.explorerPin = L.marker([this.lat, this.lng], {
       draggable: true,
